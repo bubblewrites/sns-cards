@@ -1,0 +1,240 @@
+"""Card renderer v2: multiple card formats for Instagram carousels (1080x1350).
+
+Card types (each card dict has "type"):
+  cover     – accent background, big hook line, series/title under it
+  quote     – serif quote with hand-placed line breaks (\n), quotation mark
+  insight   – accent background, the essay's key insight, large
+  capture   – "reading screenshot" of a longer passage; **bold** spans kept from the original
+  highlight – book-page paragraph with one [[highlighted]] sentence
+  bubbles   – chat bubbles (list "lines") + optional narration "text"
+  sketch    – urban sketch image ("image" path) + quote below
+  cta       – closing card pointing to the full essay
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+BASE = Path(__file__).parent
+HANDLE = "@bubblewrites95"
+AUTHOR = "버블버블"
+
+THEMES = {
+    "love":  {"name": "LOVE",  "bg": "#F7E4E7", "accent": "#C4536C", "ink": "#3B2A2F", "soft": "#E9C3CB", "hl": "#F2B8C4"},
+    "edu":   {"name": "CLASS", "bg": "#E3EEE6", "accent": "#3B7856", "ink": "#22332A", "soft": "#BFD8C7", "hl": "#B9DDC4"},
+    "daily": {"name": "DAILY", "bg": "#E2EAF4", "accent": "#3A6599", "ink": "#1F2B3A", "soft": "#BFD0E6", "hl": "#BCD3F0"},
+}
+
+CSS = """
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1350px; overflow:hidden; }
+body { font-family:'Noto Serif CJK KR', serif; background:var(--bg); color:var(--ink);
+       display:flex; flex-direction:column; padding:96px 104px 84px; word-break:keep-all; }
+.sans { font-family:'Noto Sans CJK KR', sans-serif; }
+.top { display:flex; justify-content:space-between; align-items:center; font-family:'Noto Sans CJK KR',sans-serif;
+       font-size:26px; letter-spacing:.08em; color:var(--accent); }
+.top .tag { font-weight:700; }
+.main { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.bottom { display:flex; justify-content:space-between; font-family:'Noto Sans CJK KR',sans-serif; font-size:24px; opacity:.6; }
+.rule { width:72px; height:4px; background:var(--accent); margin:52px 0 26px; }
+.src { font-family:'Noto Sans CJK KR',sans-serif; font-size:27px; line-height:1.6; opacity:.75; }
+.pre { white-space:pre-line; }
+
+/* cover / insight */
+body.solid { background:var(--accent); color:#fff; }
+body.solid .top, body.solid .bottom { color:#fff; }
+body.solid .rule { background:#fff; }
+body.solid .src { color:#fff; opacity:.9; }
+.big { font-size:var(--fs); line-height:1.55; font-weight:700; }
+.swipe { margin-top:40px; font-family:'Noto Sans CJK KR',sans-serif; font-size:26px; opacity:.85; }
+.kicker { font-family:'Noto Sans CJK KR',sans-serif; font-size:28px; letter-spacing:.04em; opacity:.85; margin-bottom:36px; }
+
+/* quote */
+.mark { font-size:150px; line-height:.6; color:var(--soft); height:70px; }
+.q { font-size:var(--fs); line-height:1.8; font-weight:600; }
+
+/* capture */
+body.capture { background:#FFFFFF; padding:0; }
+.cap-head { display:flex; align-items:center; gap:22px; padding:70px 88px 0; font-family:'Noto Sans CJK KR',sans-serif; }
+.avatar { width:68px; height:68px; border-radius:50%; background:var(--accent); color:#fff; display:flex;
+          align-items:center; justify-content:center; font-size:30px; font-weight:700; }
+.who b { display:block; font-size:30px; }
+.who span { font-size:24px; color:#888; }
+.cap-title { padding:48px 88px 0; font-family:'Noto Sans CJK KR',sans-serif; font-size:44px; font-weight:700; line-height:1.4; }
+.cap-sub { padding:12px 88px 0; font-family:'Noto Sans CJK KR',sans-serif; font-size:28px; color:#8a8a8a; }
+.cap-line { margin:40px 88px 0; height:2px; background:#eee; }
+.cap-body { flex:1; padding:40px 88px 0; font-family:'Noto Sans CJK KR',sans-serif; font-size:var(--fs);
+            line-height:1.95; color:#333; overflow:hidden; }
+.cap-body p { margin-bottom:30px; }
+.cap-body b { color:#111; font-weight:700; }
+.cap-foot { padding:0 88px 64px; display:flex; justify-content:space-between; font-family:'Noto Sans CJK KR',sans-serif;
+            font-size:24px; color:#aaa; }
+
+/* highlight */
+body.paper { background:#FBF8F1; }
+.page-head { font-family:'Noto Sans CJK KR',sans-serif; font-size:24px; color:#9a948a; display:flex; justify-content:space-between; }
+.para { font-size:var(--fs); line-height:2.0; color:#3a3631; }
+.hl { background:linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 92%, transparent 92%); font-weight:700; color:#1d1b18; }
+
+/* bubbles */
+.bubbles { display:flex; flex-direction:column; gap:26px; margin-bottom:64px; }
+.bub { align-self:flex-end; max-width:78%; background:var(--accent); color:#fff; font-family:'Noto Sans CJK KR',sans-serif;
+       font-size:42px; padding:24px 36px; border-radius:40px 40px 10px 40px; }
+.bub:nth-child(2) { margin-right:24px; } .bub:nth-child(3) { margin-right:48px; }
+.narr { font-size:var(--fs); line-height:1.85; font-weight:600; }
+
+/* sketch */
+body.sketch { background:#F6F2EA; padding:70px 72px 64px; align-items:center; }
+.frame { background:#fff; padding:18px; box-shadow:0 12px 34px rgba(0,0,0,.10); display:inline-block; }
+.frame img { display:block; max-width:900px; max-height:var(--imgh); width:auto; height:auto; }
+.sk-q { margin-top:52px; width:100%; text-align:center; font-size:var(--fs); line-height:1.7; font-weight:600; color:#2d2a26; }
+.sk-src { width:100%; text-align:center; padding-top:18px; }
+body.sketch .bottom { width:100%; }
+
+/* cta */
+.cta-t { font-size:56px; line-height:1.5; font-weight:700; }
+.cta-s { margin-top:40px; font-family:'Noto Sans CJK KR',sans-serif; font-size:32px; line-height:1.8; opacity:.85; }
+.pill { display:inline-block; margin-top:56px; padding:20px 40px; border:3px solid #fff; border-radius:60px;
+        font-family:'Noto Sans CJK KR',sans-serif; font-size:30px; }
+"""
+
+
+def fs_for(text: str, kind: str) -> int:
+    n = len(re.sub(r"\s|\*|\[|\]", "", text))
+    table = {
+        "cover":   [(16, 84), (30, 74), (999, 64)],
+        "insight": [(20, 76), (40, 66), (999, 58)],
+        "quote":   [(30, 64), (55, 56), (80, 50), (999, 46)],
+        "capture": [(200, 39), (320, 35), (420, 32), (999, 29)],
+        "highlight": [(120, 42), (200, 38), (999, 34)],
+        "bubbles": [(40, 44), (999, 40)],
+        "sketch":  [(30, 44), (60, 38), (999, 34)],
+    }[kind]
+    for limit, size in table:
+        if n <= limit:
+            return size
+    return table[-1][1]
+
+
+def esc(s: str) -> str:
+    return html.escape(s)
+
+
+def rich(s: str) -> str:
+    """escape, then **bold** and [[highlight]]."""
+    s = esc(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"\[\[(.+?)\]\]", r'<span class="hl">\1</span>', s)
+    return s
+
+
+def top(t, i, n):
+    return f'<div class="top"><span class="tag">{t["name"]}</span><span>{i + 1} / {n}</span></div>'
+
+
+def bottom():
+    return f'<div class="bottom"><span>{HANDLE}</span><span>brunch · {AUTHOR}</span></div>'
+
+
+def render_card(post, i, card, n):
+    t = THEMES[post["category"]]
+    k = card["type"]
+    series, title = esc(post["series"]), esc(post["title"])
+    text = card.get("text", "")
+    cls, inner = "", ""
+
+    if k == "cover":
+        cls = "solid"
+        sub = f"『{series}』" + (f"<br>「{title}」" if title != series else "")
+        inner = f"""<div class="main"><div class="big pre">{esc(text)}</div><div class="rule"></div>
+                    <div class="src">{sub}</div><div class="swipe">넘겨서 읽기 →</div></div>"""
+        fs = fs_for(text, "cover")
+    elif k == "insight":
+        cls = "solid"
+        kicker = esc(card.get("kicker", ""))
+        inner = f"""<div class="main">{f'<div class="kicker">{kicker}</div>' if kicker else ''}
+                    <div class="big pre">{esc(text)}</div></div>"""
+        fs = fs_for(text, "insight")
+    elif k == "quote":
+        inner = f"""<div class="main"><div class="mark">“</div><div class="q pre">{esc(text)}</div>
+                    <div class="rule"></div><div class="src">「{title}」</div></div>"""
+        fs = fs_for(text, "quote")
+    elif k == "capture":
+        cls = "capture"
+        paras = "".join(f"<p>{rich(p)}</p>" for p in text.split("\n\n"))
+        head_title = card.get("show_title", True)
+        fs = fs_for(text, "capture")
+        css_vars = f"--bg:#fff;--accent:{t['accent']};--ink:{t['ink']};--soft:{t['soft']};--hl:{t['hl']};--fs:{fs}px;"
+        return f"""<!doctype html><html><head><meta charset="utf-8"><style>:root{{{css_vars}}}{CSS}</style></head>
+        <body class="capture">
+          <div class="cap-head"><div class="avatar">버</div><div class="who"><b>{AUTHOR}</b><span>{esc(post.get('date',''))}</span></div></div>
+          {f'<div class="cap-title">{title}</div><div class="cap-sub">{esc(post.get("subtitle",""))}</div>' if head_title else ''}
+          <div class="cap-line"></div>
+          <div class="cap-body">{paras}</div>
+          <div class="cap-foot"><span>{HANDLE}</span><span>{i + 1} / {n}</span></div>
+        </body></html>"""
+    elif k == "highlight":
+        cls = "paper"
+        inner = f"""<div class="main"><div class="para">{rich(text)}</div>
+                    <div class="rule"></div><div class="src">「{title}」</div></div>"""
+        fs = fs_for(text, "highlight")
+        return wrap(t, cls, fs, f'<div class="page-head"><span>{series}</span><span>{i + 1} / {n}</span></div>{inner}{bottom()}')
+    elif k == "bubbles":
+        bubs = "".join(f'<div class="bub">{esc(l)}</div>' for l in card["lines"])
+        inner = f"""<div class="main"><div class="bubbles">{bubs}</div><div class="narr pre">{esc(text)}</div></div>"""
+        fs = fs_for(text, "bubbles")
+    elif k == "sketch":
+        cls = "sketch"
+        img = Path(card["image"]).resolve().as_uri()
+        fs = fs_for(text, "sketch")
+        lines = text.count("\n") + 1
+        imgh = 1350 - 70 - 64 - 36 - 52 - 18 - 60 - int(lines * fs * 1.7) - 40
+        return wrap(t, cls, fs, f"""<style>:root{{--imgh:{imgh}px}}</style><div class="frame"><img src="{img}"></div>
+              <div class="sk-q pre">{esc(text)}</div><div class="src sk-src">「{title}」</div>
+              <div style="flex:1"></div>{bottom()}""")
+    elif k == "cta":
+        cls = "solid"
+        inner = f"""<div class="main"><div class="cta-t pre">{esc(card.get('text', '이 글의 전체 이야기는\n브런치에서'))}</div>
+                    <div class="cta-s">『{series}』{'<br>「' + title + '」' if title != series else ''}</div>
+                    <div><span class="pill">프로필 링크에서 읽기</span></div></div>"""
+        fs = 40
+    else:
+        raise ValueError(k)
+    return wrap(t, cls, fs, top(t, i, n) + inner + bottom())
+
+
+def wrap(t, cls, fs, body):
+    css_vars = f"--bg:{t['bg']};--accent:{t['accent']};--ink:{t['ink']};--soft:{t['soft']};--hl:{t['hl']};--fs:{fs}px;"
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>:root{{{css_vars}}}{CSS}</style></head>
+    <body class="{cls}">{body}</body></html>"""
+
+
+def main(path, outdir):
+    posts = json.loads(Path(path).read_text(encoding="utf-8"))
+    out = Path(outdir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--allow-file-access-from-files"])
+        page = b.new_page(viewport={"width": 1080, "height": 1350})
+        for post in posts:
+            n = len(post["cards"])
+            for i, card in enumerate(post["cards"]):
+                tmp = out / "_tmp.html"
+                tmp.write_text(render_card(post, i, card, n), encoding="utf-8")
+                page.goto(tmp.as_uri())
+                page.wait_for_timeout(200)
+                f = out / f"{post['id']}-{i + 1}.jpg"
+                page.screenshot(path=str(f), type="jpeg", quality=92)
+                # overflow check for long-text cards
+                over = page.evaluate("""() => { const e=document.querySelector('.cap-body');
+                    return e ? e.scrollHeight > e.clientHeight + 2 : false; }""")
+                print(f, "OVERFLOW" if over else "")
+            (out / "_tmp.html").unlink(missing_ok=True)
+        b.close()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
