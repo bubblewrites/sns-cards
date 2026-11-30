@@ -24,7 +24,9 @@
    - Instagram: 카드 이미지 전부(assets, altText 포함), `metadata.instagram = {type: post, shouldShareToFeed: true}`
    - Threads: 아래 '플랫폼별 최적화'의 형식(긴 스레드면 `metadata.threads.thread`에 전체, 바깥 text = 첫 항목 / 짧은 글이면 text만), 링크 없음, topic 필수
 8. **체크리스트 갱신**: 해당 행 상태 `초안`, 메모에 "MM/DD 초안 · 카드 N장 · 형식 요약".
-9. **알림 메시지**: 오늘 초안 요약(글 제목, 카드 형식, 카드 미리보기 이미지 첨부)과 승인 방법을 SendUserMessage로 보낸다.
+9. **알림 메시지**: 오늘 초안 요약(글 제목, 카드 형식)과 승인 방법을 SendUserMessage로 보내고, **실제 게시 모습 미리보기**를 보낸다(격자 이미지 대신):
+   - `python3 preview_mock.py preview.json outdir/` → `preview.html`(사진 넘기기·'더 보기' 동작) + `preview.png`(같은 화면 캡처). 두 파일 모두 SendUserFile로 보낸다.
+   - preview.json = `{"title", "date": "승인 시 21:00 게시", "instagram": {"images": [Buffer에 올린 순서 그대로의 카드 경로], "caption": Buffer 캡션 전문}, "threads": {"topic", "items": [Buffer 스레드 항목 전문]}}` — Buffer 초안과 똑같은 내용으로 만든다.
 
 ## 승인 처리 (지수가 이 대화창에서 답할 때)
 - "올려" / "승인" → 해당 초안 두 개(Instagram·Threads)를 `edit_post`로 `mode: customScheduled`, `dueAt: 오늘 21:00+09:00`(이미 지났으면 내일 21:00)로 예약. 승인 없이 예약·게시 금지.
