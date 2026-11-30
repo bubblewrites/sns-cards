@@ -97,7 +97,8 @@ body.sketch .bottom { width:100%; }
 /* cta */
 .cta-t { font-size:56px; line-height:1.5; font-weight:700; }
 .cta-s { margin-top:40px; font-family:'Noto Sans CJK KR',sans-serif; font-size:32px; line-height:1.8; opacity:.85; }
-.pill { display:inline-block; margin-top:56px; padding:20px 40px; border:3px solid #fff; border-radius:60px;
+.pills { display:flex; gap:20px; margin-top:56px; flex-wrap:wrap; }
+.pill { display:inline-block; padding:20px 40px; border:3px solid #fff; border-radius:60px;
         font-family:'Noto Sans CJK KR',sans-serif; font-size:30px; }
 """
 
@@ -197,9 +198,9 @@ def render_card(post, i, card, n):
               <div style="flex:1"></div>{bottom()}""")
     elif k == "cta":
         cls = "solid"
-        inner = f"""<div class="main"><div class="cta-t pre">{esc(card.get('text', '이 글의 전체 이야기는\n브런치에서'))}</div>
-                    <div class="cta-s">『{series}』{'<br>「' + title + '」' if title != series else ''}</div>
-                    <div><span class="pill">프로필 링크에서 읽기</span></div></div>"""
+        inner = f"""<div class="main"><div class="cta-t pre">{esc(card.get('text', '이 문장이 필요한\n누군가에게 보내 주세요'))}</div>
+                    <div class="cta-s">『{series}』{'<br>「' + title + '」' if title != series else ''}<br>전체 글은 프로필 링크에서</div>
+                    <div class="pills"><span class="pill">🔖 저장해 두기</span><span class="pill">📩 친구에게 보내기</span></div></div>"""
         fs = 40
     else:
         raise ValueError(k)
