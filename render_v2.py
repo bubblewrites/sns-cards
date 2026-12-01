@@ -158,7 +158,7 @@ def render_card(post, i, card, n):
         sub = f"『{series}』" + (f"<br>「{title}」" if title != series else "")
         inner = f"""<div class="main"><div class="big pre">{esc(text)}</div><div class="rule"></div>
                     <div class="src">{sub}</div><div class="swipe">넘겨서 읽기 →</div></div>"""
-        fs = fs_for(text, "cover")
+        fs = round(fs_for(text, "cover") * card.get("font_scale", 1))
     elif k == "insight":
         cls = "solid"
         kicker = esc(card.get("kicker", ""))
