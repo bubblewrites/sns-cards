@@ -24,7 +24,7 @@
 4. **게시물 설계**: 아래 '콘텐츠 원칙'에 따라 카드 5~8장 + Instagram 캡션 + Threads 스레드(2~4개)를 만든다. 글이 길고 통찰이 둘 이상이면 1편으로 만들고 메모에 "2편 가능"을 남긴다(다음 날 2편을 이어 만들 수 있음).
 5. **카드 렌더**: 저장소의 `render_v2.py`로 렌더한다(`python3 render_v2.py post.json outdir`). 결과 이미지를 직접 열어 글자 넘침·잘림·오탈자를 확인한다.
 6. **이미지 업로드**: 저장소에 커밋·푸시하고 raw URL이 열리는지 확인한다.
-7. **Buffer 초안 등록**(`create_post`, `saveToDraft: true`, `schedulingType: automatic`):
+7. **Buffer 초안 등록**(`create_post`, `saveToDraft: true`; **Instagram은 `schedulingType: notification`(알림 게시 — 지수가 21:00에 휴대폰에서 음악을 넣고 직접 공유), Threads는 `schedulingType: automatic`**):
    - Instagram: 카드 이미지 전부(assets, altText 포함), `metadata.instagram = {type: post, shouldShareToFeed: true}`
    - Threads: 아래 '플랫폼별 최적화'의 형식(긴 스레드면 `metadata.threads.thread`에 전체, 바깥 text = 첫 항목 / 짧은 글이면 text만), 링크 없음, topic 필수
 8. **체크리스트 갱신**: 해당 행 상태 `초안`, 메모에 "MM/DD 초안 · 카드 N장 · 형식 요약".
@@ -34,6 +34,8 @@
 
 ## 승인 처리 (지수가 이 대화창에서 답할 때)
 - "올려" / "승인" → 해당 초안 두 개(Instagram·Threads)를 `edit_post`로 `mode: customScheduled`, `dueAt: 오늘 21:00+09:00`(이미 지났으면 내일 21:00)로 예약. 승인 없이 예약·게시 금지.
+  - Instagram은 `schedulingType: notification`으로 예약한다(12/02 지수 결정: 음악을 직접 넣기 위해). 인스타는 올린 뒤 '수정'으로 음악을 넣을 수 없으므로, 21:00에 Buffer 앱 알림 → 'Open in Instagram' → 음표 아이콘으로 음악 추가 → 캡션 붙여넣기(클립보드에 복사됨) → 공유. Threads는 `automatic` 그대로.
+  - 예약했다고 알릴 때 이 순서를 한 줄로 같이 적어 준다.
 - 수정 요청 → 카드/문구를 고쳐 다시 렌더·업로드하고 같은 초안을 `edit_post`로 갱신, 바뀐 미리보기를 보여준 뒤 다시 승인을 기다린다.
 - "건너뛰어" → 초안 삭제, 체크리스트 상태 `건너뜀`.
 
