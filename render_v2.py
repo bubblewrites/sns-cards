@@ -19,6 +19,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = Path(__file__).parent
+
+# CTA pill icons drawn to match Instagram's own outline buttons under a post
+_SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
+ICON_SAVE = f'<svg {_SV}><path d="M19 21 12 15.5 5 21V3h14z"/></svg>'
+ICON_SEND = f'<svg {_SV}><path d="M22 3 9.2 10.1"/><path d="M22 3 2.5 9.4l6.7 0.7 3.3 10.6z"/></svg>'
 HANDLE = "@bubblewrites95"
 AUTHOR = "버블버블"
 
@@ -98,8 +103,9 @@ body.sketch .bottom { width:100%; }
 .cta-t { font-size:56px; line-height:1.5; font-weight:700; }
 .cta-s { margin-top:40px; font-family:'Noto Sans CJK KR',sans-serif; font-size:32px; line-height:1.8; opacity:.85; }
 .pills { display:flex; gap:20px; margin-top:56px; flex-wrap:wrap; }
-.pill { display:inline-block; padding:20px 40px; border:3px solid #fff; border-radius:60px;
+.pill { display:inline-flex; align-items:center; gap:14px; padding:20px 40px; border:3px solid #fff; border-radius:60px;
         font-family:'Noto Sans CJK KR',sans-serif; font-size:30px; }
+.pill svg { width:36px; height:36px; flex:none; }
 """
 
 
@@ -200,7 +206,7 @@ def render_card(post, i, card, n):
         cls = "solid"
         inner = f"""<div class="main"><div class="cta-t pre">{esc(card.get('text', '이 문장이 필요한\n누군가에게 보내 주세요'))}</div>
                     <div class="cta-s">『{series}』{'<br>「' + title + '」' if title != series else ''}<br>전체 글은 프로필 링크에서</div>
-                    <div class="pills"><span class="pill">🔖 저장해 두기</span><span class="pill">📩 친구에게 보내기</span></div></div>"""
+                    <div class="pills"><span class="pill">{ICON_SAVE}저장해 두기</span><span class="pill">{ICON_SEND}친구에게 보내기</span></div></div>"""
         fs = 40
     else:
         raise ValueError(k)
