@@ -5,7 +5,7 @@
 바꾼 점:
   1. 좌우 반전 — 교재 그림과 다른 구도로.
   2. 왼쪽 광고판과 가로등 팔 지우기 — 계단 끝 너머가 비어 보이게(아직 정해지지 않은 방향).
-  3. 계단 맨 위에 멈춰 선 사람(뒷모습, 책가방) — 다 올라온 자리에서 어디로 갈지 바라보는 모습.
+  (사람 뒷모습을 넣어 봤지만 아련한 느낌이 줄어서 뺐다 — ADD_FIGURE = False)
 """
 from pathlib import Path
 
@@ -35,6 +35,8 @@ base = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
 # ---- 2) mirror ----
 base = ImageOps.mirror(base)
 W, H = base.size
+
+ADD_FIGURE = False   # 지수: 사람은 빼기(아련한 느낌이 안 남)
 
 # ---- 3) figure at the top of the stairs (drawn at 4x, then reduced) ----
 FX, FY, FH = 628, 1173, 168          # feet centre x, feet y, figure height (px in final image)
@@ -110,6 +112,10 @@ shadow_rgb = Image.new("RGBA", base.size, (40, 44, 62, 0))
 shadow_rgb.putalpha(shadow.getchannel("A"))
 
 out = base.convert("RGBA")
+if not ADD_FIGURE:
+    out.convert("RGB").save(OUT, quality=93)
+    print(OUT)
+    raise SystemExit
 out = Image.alpha_composite(out, shadow_rgb)
 fx0 = FX - round(44 * scale)                       # local x=44 is the figure's centre
 fy0 = FY - round(170 * scale)

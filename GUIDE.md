@@ -75,7 +75,7 @@
 | 파일 | 내용 | 어울리는 주제 |
 |---|---|---|
 | stairs-sky.jpg | 원본: 수업교재를 따라 그린 그림 → **그대로 쓰지 않고 v2를 쓴다** | — |
-| stairs-sky-v2.jpg | 좌우 반전, 광고판 지움, 계단 맨 위에 멈춰 선 책가방 멘 뒷모습 추가 (`sketches/edits/stairs-sky-v2.py`) | 방향, 진로, 다 올라온 뒤 멈춰 서서 고민하기 |
+| stairs-sky-v2.jpg | 좌우 반전, 광고판·가로등 팔 지움 — 계단 끝 너머가 트인 구성 (`sketches/edits/stairs-sky-v2.py`). 사람을 넣어 봤지만 아련한 느낌이 줄어서 뺐음 | 방향, 진로, 앞으로 |
 | hydrangea-stairs.jpg | 수국 핀 계단에 앉은 사람과 개 | 쉼, 곁에 있기, 관계 |
 | bench-nap.jpg | 벤치에서 조는 사람 | 휴식, 번아웃, 오늘 밤은 그냥 자도 돼 |
 | village-trees.jpg | 버드나무와 시골 가게 | 낭만, 동네, 느린 일상 |
