@@ -170,8 +170,8 @@ def build_html(data):
 <div class="cap"><b>{HANDLE}</b> <span class="short">{short_caption(ig["caption"])} ... <button class="more-btn">더 보기</button></span><span class="full">{fmt_caption(ig['caption'])}</span></div>
 <div class="date">{html.escape(date)}</div></div>
 <div class="thumbs-label">넘기면 나오는 순서</div><div class="thumbs">{imgs}</div></div>
-<div class="col"><div class="label">Threads · 글 {len(items)}개 연결 (텍스트만)</div>
-<div class="note">사진·링크 없이 글만 올라가요. 피드에는 첫 글이 보이고, 누르면 이어진 글이 아래로 이어져요.</div>
+<div class="col"><div class="label">Threads · {'짧은 단독 글' if len(items) == 1 else f'글 {len(items)}개 연결'} (텍스트만)</div>
+<div class="note">{'사진·링크 없이 글 하나만 올라가요.' if len(items) == 1 else '사진·링크 없이 글만 올라가요. 피드에는 첫 글이 보이고, 누르면 이어진 글이 아래로 이어져요.'}</div>
 <div class="phone"><div class="bar">스레드</div>{''.join(posts)}<div style="height:8px"></div></div></div>
 </div><script>{JS}</script></body></html>"""
 
