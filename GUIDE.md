@@ -26,7 +26,7 @@
 6. **이미지 업로드**: 저장소에 커밋·푸시하고 raw URL이 열리는지 확인한다.
 7. **Buffer 초안 등록**(`create_post`, `saveToDraft: true`; **Instagram은 `schedulingType: notification`(알림 게시 — 지수가 21:00에 휴대폰에서 음악을 넣고 직접 공유), Threads는 `schedulingType: automatic`**):
    - Instagram: 카드 이미지 전부(assets, altText 포함), `metadata.instagram = {type: post, shouldShareToFeed: true}`
-   - Threads: 아래 '플랫폼별 최적화'의 형식(긴 스레드면 `metadata.threads.thread`에 전체, 바깥 text = 첫 항목 / 짧은 글이면 text만), 링크 없음, topic 필수
+   - Threads: 아래 '플랫폼별 최적화'의 형식(연결 스레드 — `metadata.threads.thread`에 전체, 바깥 text = 첫 항목), 링크 없음, topic 필수
 8. **체크리스트 갱신**: 해당 행 상태 `초안`, 메모에 "MM/DD 초안 · 카드 N장 · 형식 요약".
 9. **알림 메시지**: 오늘 초안 요약(글 제목, 카드 형식)과 승인 방법을 SendUserMessage로 보내고, **실제 게시 모습 미리보기**를 보낸다(격자 이미지 대신):
    - `python3 preview_mock.py preview.json outdir/` → `preview.html`(사진 넘기기·'더 보기' 동작) + `preview.png`(같은 화면 캡처). 두 파일 모두 SendUserFile로 보낸다.
@@ -99,7 +99,6 @@
 - 장면 스크립트를 `sketches/drawn/src/<이름>.py`로 만들고 `python3 sketches/drawn/src/<이름>.py` → `sketches/drawn/<이름>.jpg`(+ .svg). 예시: `bench-hotpack.py`.
 - `sketchkit.py`의 `Sketch`: `wash`(수채 칠) · `fill`(앞쪽 물체 밑칠: 뒤 선이 비치지 않게) · `ink`/`ink_poly`/`curve`(펜 선) · `hatch`(해칭) · `tree`(겨울나무).
 - 글의 구체적인 장면·사물(원문에 나오는 것)을 그린다. 사람 얼굴·실제 간판·상호·지명이 드러나는 것은 그리지 않는다.
-- **사람 손·몸도 그리지 않는다**(12/02 지수: 구체관절인형처럼 어색함). 말풍선 글자도 넣지 않는다. 상황은 사물 배치로 보여 준다(예: 잔 3개 = 3명, 껍질 접시·깐 새우 접시·빈 접시).
 - 렌더 후 반드시 이미지를 열어 확인한다(물체가 떠 있거나 비쳐 보이는지, 그림자가 붙어 있는지).
 
 | 파일 | 내용 | 어울리는 주제 |
