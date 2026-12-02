@@ -1,8 +1,7 @@
-"""새우 까 주기 장면 — 「개복치도 편안한 연애를 한다」
-남자친구의 두 손이 새우를 까서 친구 앞접시에 쌓아 주고 있고(친구 그릇엔 깐 새우가 수북),
-아래쪽에서 내 손이 빈 앞접시를 은근슬쩍 밀어 넣으며 "내 것도 까줘".
-얼굴은 그리지 않는다(손과 소매만)."""
-import base64
+"""셋이 앉은 둥근 식탁을 위에서 본 장면 — 「개복치도 편안한 연애를 한다」
+가운데 통새우 한 접시, 자리마다 잔 하나·앞접시 하나(잔 3개 = 3명).
+오른쪽 위(남자친구) 접시엔 새우 껍질·머리만, 왼쪽 위(친구) 접시엔 깐 새우만 수북,
+아래(나) 접시는 비어 있고 가운데 쪽으로 슬쩍 밀려 나와 있다. 사람·손은 그리지 않는다."""
 import math
 import sys
 from pathlib import Path
@@ -125,130 +124,152 @@ def shrimp(cx, cy, R, a0, a1, flip=False, peeled=False, scale=1.0):
         s.ink([(bx, by), (bx - nx * R * .14 + hdx * 3, by - ny * R * .14 + hdy * 3)], w=.8, opacity=.6, double=False)
 
 
-# ---------------------------------------------------------------- table (top-down-ish, close)
-s.wash("M40,40 L1460,40 L1460,1060 L40,1060 Z", "#c99a6c", .55, spread=18)
-for y in (190, 360, 560, 760, 950):                   # plank seams
-    s.ink([(40, y), (1460, y + 6)], w=1.0, opacity=.45)
-for y0 in (120, 280, 470, 660, 860, 1010):            # grain
-    s.curve(f"M60,{y0} C400,{y0-14} 800,{y0+16} 1440,{y0-6}", w=.7, opacity=.25)
 
-# glasses (top-left), seen from above: ellipses
-for gx, gy in ((170, 150), (330, 110)):
-    g = ellipse_pts(gx, gy, 58, 52)
-    s.wash_poly([(x + 12, y + 16) for x, y in g], "#56607a", .25, spread=6, edge=False)
-    s.fill_poly(g, "#edf2f4")
-    s.wash_poly(ellipse_pts(gx, gy, 46, 41), "#b7cfda", .6, spread=3)
-    s.ink_poly(g, w=1.6)
-    s.ink_poly(ellipse_pts(gx, gy, 46, 41), w=.9, opacity=.5)
-    s.curve(f"M{gx-30},{gy-18} q10,-12 26,-14", w=1.2, color="#ffffff", opacity=.9)
+W, H = 1500, 1100
+CX, CY, TR = 750, 520, 395            # round table
 
-# ---------------------------------------------------------------- platter of whole shrimp (top center)
-PX, PY = 700, 300
-plate = ellipse_pts(PX, PY, 330, 170)
-s.wash_poly([(x + 18, y + 22) for x, y in plate], "#56607a", .28, spread=10, edge=False)
-s.fill_poly(plate, "#f7f4ee")
-s.wash_poly(plate, "#cfd9e3", .35, spread=4)
-s.ink_poly(plate, w=1.9)
-s.ink_poly(ellipse_pts(PX, PY, 285, 135), w=1.0, opacity=.5)
-for (x, y, R, a0, a1) in [(520, 250, 62, 200, 470), (650, 210, 64, 190, 460), (790, 230, 62, 210, 480),
-                         (900, 300, 58, 230, 500), (590, 360, 60, 180, 450), (740, 360, 62, 200, 470)]:
-    shrimp(x, y, R, a0 - 360 if a0 > 360 else a0, a1 - 360 if a1 > 360 else a1)
-# lemon wedges
-for lx, ly, rot in ((430, 330, -20), (960, 210, 25)):
-    w = ellipse_pts(lx, ly, 40, 20, rot=rot, n=20, t0=math.pi, t1=2 * math.pi)
-    s.fill_poly(w, "#fbf3c8")
-    s.wash_poly(w, "#f2d35c", .9, spread=2)
-    s.ink_poly(w, w=1.2)
-
-# ---------------------------------------------------------------- his hands peeling a shrimp (upper right)
-SLV, SLV_DK = "#46577a", "#2f3d5a"
-# sleeves coming in from the top-right edge
-sl1 = capsule((1290, -40), (1150, 250), 62, 54)
-sl2 = capsule((1500, 120), (1330, 330), 62, 54)
-for sl in (sl1, sl2):
-    blob(sl, "#dfe4ee", SLV, .85, hatch=dict(angle=60, gap=10, opacity=.35))
-# cuffs
-for (c, a) in (((1150, 250), 60), ((1330, 330), 40)):
-    s.ink(ellipse_pts(c[0], c[1], 54, 22, rot=a, n=16, t0=0, t1=math.pi), w=1.6)
-
-# left hand (holding the shrimp's tail end)
-palm1 = ellipse_pts(1130, 300, 58, 48, rot=60)
-blob(palm1, "#fbefe6", SKIN, .8)
-for (a, b, r) in (((1105, 330), (1085, 372), 13), ((1125, 340), (1112, 388), 13), ((1145, 342), (1140, 386), 12)):
-    blob(capsule(a, b, r), "#fbefe6", SKIN, .8, w=1.3)
-blob(capsule((1090, 300), (1060, 352), 15, 13), "#fbefe6", SKIN, .85, w=1.3)    # thumb
-# right hand (pulling the shell off)
-palm2 = ellipse_pts(1300, 382, 58, 48, rot=40)
-blob(palm2, "#fbefe6", SKIN, .8)
-for (a, b, r) in (((1268, 410), (1238, 446), 13), ((1288, 420), (1266, 462), 13), ((1308, 424), (1294, 466), 12)):
-    blob(capsule(a, b, r), "#fbefe6", SKIN, .8, w=1.3)
-blob(capsule((1258, 380), (1222, 420), 15, 13), "#fbefe6", SKIN, .85, w=1.3)    # thumb
-# the shrimp being peeled, held between the hands: half shell, half pink
-shrimp(1160, 450, 46, 200, 390, peeled=True, scale=1.35)
-shell = [(1196, 418), (1232, 410), (1250, 436), (1222, 452), (1200, 444)]
-s.wash_poly(shell, SHRIMP, .9, spread=2)
-s.ink_poly(shell, w=1.2)
-s.curve("M1206,424 q10,8 6,22 M1220,418 q10,8 8,24", w=.8, opacity=.6)
-
-# ---------------------------------------------------------------- friend's bowl, piled with peeled shrimp (right middle)
-def bowl(cx, cy, rx, ry, rot=0, inner="#eef2f5"):
-    rim = ellipse_pts(cx, cy, rx, ry, rot=rot)
-    s.wash_poly([(x + 14, y + 18) for x, y in rim], "#56607a", .30, spread=8, edge=False)
-    s.fill_poly(rim, "#fbfaf6")
-    s.wash_poly(ellipse_pts(cx, cy, rx * .86, ry * .84, rot=rot), "#cfdbe6", .45, spread=3)
-    s.ink_poly(rim, w=1.8)
-    s.ink_poly(ellipse_pts(cx, cy, rx * .86, ry * .84, rot=rot), w=1.0, opacity=.55)
-    s.ink_poly(ellipse_pts(cx, cy, rx * .93, ry * .92, rot=rot), w=.9, color="#3f5f8a", opacity=.55)   # blue rim line
-    crescent = ellipse_pts(cx, cy, rx * .84, ry * .82, rot=rot, n=20, t0=math.pi * .95, t1=math.pi * 1.75) + \
-        ellipse_pts(cx + rx * .10, cy + ry * .12, rx * .70, ry * .66, rot=rot, n=20, t0=math.pi * 1.75, t1=math.pi * .95 + 0.0001)[::-1][:0]
-    inner_sh = ellipse_pts(cx, cy, rx * .84, ry * .82, rot=rot, n=20, t0=math.pi * .9, t1=math.pi * 1.8) + \
-        ellipse_pts(cx + rx * .12, cy + ry * .14, rx * .74, ry * .70, rot=rot, n=20, t0=math.pi * .9, t1=math.pi * 1.8)[::-1]
-    s.wash_poly(inner_sh, "#8fa3b8", .35, spread=3, edge=False)
-    s.ink_poly(ellipse_pts(cx + rx * .05, cy + ry * .07, rx * .32, ry * .28, rot=rot), w=.8, opacity=.35)   # foot ring seen through
-    return rim
+# ---------------------------------------------------------------- floor + chairs
+s.wash(f"M40,40 L{W-40},40 L{W-40},{H-40} L40,{H-40} Z", "#d9c8ae", .5, spread=20)
+for x in range(40, W - 40, 150):      # floor boards
+    s.ink([(x, 40), (x + 4, H - 40)], w=.8, opacity=.25, double=False)
 
 
-bowl(1150, 690, 150, 118)
-for (x, y, R, a0, a1) in [(1085, 650, 36, 200, 420), (1185, 640, 36, 210, 430), (1205, 730, 34, 180, 400),
-                         (1095, 740, 34, 190, 410), (1150, 692, 36, 220, 440)]:
-    shrimp(x, y, R, a0, a1, peeled=True, scale=1.45)
+def seat_xy(deg, r):
+    a = math.radians(deg)
+    return CX + r * math.cos(a), CY + r * math.sin(a)
 
-# shells on a small saucer (bottom right)
-sauc = ellipse_pts(1290, 960, 110, 60)
-s.fill_poly(sauc, "#f6f3ec"); s.wash_poly(sauc, "#d5dde6", .4, spread=3); s.ink_poly(sauc, w=1.5)
-for (x, y, r) in ((1250, 950, 10), (1290, 940, -20), (1320, 970, 30), (1270, 978, 60), (1330, 940, -50)):
-    sh = ellipse_pts(x, y, 26, 18, rot=r, n=12, t0=math.pi, t1=2 * math.pi) + ellipse_pts(x, y + 4, 18, 9, rot=r, n=8, t0=2 * math.pi, t1=math.pi)
-    s.wash_poly(sh, SHRIMP, .85, spread=2)
-    s.ink_poly(sh, w=1.0)
-    s.ink(ellipse_pts(x, y - 2, 10, 14, rot=r + 90, n=6, t0=-.6, t1=.6), w=.7, opacity=.5, double=False)
 
-# ---------------------------------------------------------------- my empty bowl, slid forward by my hand (bottom left)
-BX, BY = 560, 700
-bowl(BX, BY, 150, 118, rot=-6)
-# motion lines behind the bowl
-for k, (x0, y0) in enumerate(((430, 860), (470, 880), (510, 892))):
-    s.ink([(x0, y0), (x0 - 40 + k * 4, y0 + 46)], w=1.4, opacity=.6, double=False)
-s.curve("M420,640 q-22,30 -14,62 M400,610 q-30,40 -20,88", w=1.3, opacity=.55)
-# my sleeve (cream knit) from the bottom edge
-sl3 = capsule((520, 1140), (600, 905), 66, 58)
-blob(sl3, "#fbf6ec", "#e7d7bb", .9, hatch=dict(angle=-70, gap=9, opacity=.25))
-s.ink(ellipse_pts(600, 905, 58, 22, rot=-18, n=16, t0=math.pi, t1=2 * math.pi), w=1.6)   # cuff
-# my hand: palm behind the bowl, fingertips on the rim, pushing
-palm3 = ellipse_pts(612, 860, 62, 48, rot=-20)
-blob(palm3, "#fbefe6", SKIN, .8)
-for (a, b, r) in (((572, 836), (556, 800), 14), ((600, 826), (592, 786), 14), ((628, 826), (626, 788), 13), ((652, 836), (658, 804), 12)):
-    blob(capsule(a, b, r), "#fbefe6", SKIN, .8, w=1.3)
-blob(capsule((670, 870), (712, 846), 15, 13), "#fbefe6", SKIN, .85, w=1.3)        # thumb
-s.ink([(560, 868), (600, 878)], w=.8, opacity=.5, double=False)                    # knuckle crease
+SEATS = {"bf": -30, "friend": 210, "me": 90}   # degrees (screen coords: 90 = bottom)
+for deg in SEATS.values():
+    x, y = seat_xy(deg, TR + 28)
+    seat = ellipse_pts(x, y, 120, 70, rot=deg + 90)
+    s.wash_poly([(a + 10, b + 12) for a, b in seat], "#56607a", .25, spread=8, edge=False)
+    s.fill_poly(seat, "#efe6d6")
+    s.wash_poly(seat, "#8a6a4a", .65, spread=4)
+    s.ink_poly(seat, w=1.6)
+    bx, by = seat_xy(deg, TR + 92)  # chair back rail
+    back = ellipse_pts(bx, by, 130, 22, rot=deg + 90)
+    s.fill_poly(back, "#efe6d6")
+    s.wash_poly(back, "#6f533a", .75, spread=3)
+    s.ink_poly(back, w=1.6)
 
-# ---------------------------------------------------------------- speech bubble: "내 것도 까줘"
-font = base64.b64encode((HERE / "fonts" / "gaegu-korean-700-normal.woff2").read_bytes()).decode()
-bub = "M120,470 C120,420 170,392 260,392 C350,392 400,420 400,470 C400,520 350,548 270,548 L250,600 L238,546 C168,540 120,516 120,470 Z"
-s.fill(bub, "#fffdf8")
-s.curve(bub, w=2.2)
-s.layers.append(
-    f'<style>@font-face{{font-family:Gaegu;src:url(data:font/woff2;base64,{font}) format("woff2");}}</style>'
-    '<text x="260" y="486" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="52" fill="#2a2522">내 것도 까줘</text>')
+# ---------------------------------------------------------------- table top
+table = ellipse_pts(CX, CY, TR, TR, n=72)
+s.wash_poly([(x + 16, y + 20) for x, y in table], "#56607a", .30, spread=12, edge=False)
+s.fill_poly(table, "#f2e6d4")
+s.wash_poly(table, "#c49466", .6, spread=8)
+s.ink_poly(table, w=2.2)
+s.ink_poly(ellipse_pts(CX, CY, TR - 14, TR - 14, n=72), w=.9, opacity=.45)
+for k in range(-3, 4):                # wood grain
+    y = CY + k * 105
+    half = math.sqrt(max(0, (TR - 30) ** 2 - (y - CY) ** 2))
+    s.curve(f"M{CX-half:.0f},{y} C{CX-half/3:.0f},{y-10} {CX+half/3:.0f},{y+12} {CX+half:.0f},{y-4}", w=.7, opacity=.25)
+
+
+def plate(x, y, r):
+    pts = ellipse_pts(x, y, r, r, n=40)
+    s.wash_poly([(a + 10, b + 13) for a, b in pts], "#56607a", .28, spread=6, edge=False)
+    s.fill_poly(pts, "#fbfaf6")
+    s.wash_poly(ellipse_pts(x, y, r * .78, r * .78, n=36), "#d3dde7", .45, spread=3)
+    s.ink_poly(pts, w=1.7)
+    s.ink_poly(ellipse_pts(x, y, r * .78, r * .78, n=36), w=.9, opacity=.5)
+    s.ink_poly(ellipse_pts(x, y, r * .9, r * .9, n=36), w=.8, color="#3f5f8a", opacity=.5)
+
+
+def glass(x, y, fill="#e9c46a"):
+    g = ellipse_pts(x, y, 40, 40, n=30)
+    s.wash_poly([(a + 9, b + 12) for a, b in g], "#56607a", .25, spread=5, edge=False)
+    s.fill_poly(g, "#eef3f5")
+    s.wash_poly(ellipse_pts(x, y, 31, 31, n=26), fill, .55, spread=3)
+    s.ink_poly(g, w=1.5)
+    s.ink_poly(ellipse_pts(x, y, 31, 31, n=26), w=.8, opacity=.5)
+    s.curve(f"M{x-20},{y-14} q8,-10 20,-12", w=1.3, color="#ffffff", opacity=.9)
+
+
+def chopsticks(x, y, deg):
+    a = math.radians(deg)
+    ux, uy = math.cos(a), math.sin(a)
+    vx, vy = -uy, ux
+    for o in (-7, 7):
+        p1 = (x - ux * 95 + vx * o, y - uy * 95 + vy * o)
+        p2 = (x + ux * 95 + vx * o * .6, y + uy * 95 + vy * o * .6)
+        s.ink([p1, p2], w=2.0)
+    rest = ellipse_pts(x - ux * 60, y - uy * 60, 16, 8, rot=deg + 90, n=12)
+    s.fill_poly(rest, "#eef0f2"); s.ink_poly(rest, w=1.1)
+
+
+# ---------------------------------------------------------------- centre platter of whole shrimp
+plat = ellipse_pts(CX, CY, 150, 150, n=56)
+s.wash_poly([(x + 14, y + 18) for x, y in plat], "#56607a", .3, spread=8, edge=False)
+s.fill_poly(plat, "#f7f4ee")
+s.wash_poly(ellipse_pts(CX, CY, 124, 124, n=50), "#cfd9e3", .4, spread=4)
+s.ink_poly(plat, w=1.9)
+s.ink_poly(ellipse_pts(CX, CY, 124, 124, n=50), w=1.0, opacity=.5)
+for (dx, dy, R, a0) in [(-55, -50, 38, 190), (35, -62, 38, 230), (70, 15, 36, 260),
+                        (5, 62, 38, 300), (-62, 40, 36, 150)]:
+    shrimp(CX + dx, CY + dy, R, a0, a0 + 230)
+for (dx, dy, rot) in ((-108, -20, 70), (98, 80, -30)):
+    w_ = ellipse_pts(CX + dx, CY + dy, 30, 15, rot=rot, n=16, t0=math.pi, t1=2 * math.pi)
+    s.fill_poly(w_, "#fbf3c8"); s.wash_poly(w_, "#f2d35c", .9, spread=2); s.ink_poly(w_, w=1.1)
+
+# ---------------------------------------------------------------- three place settings
+PR, PD = 98, 262            # plate radius, distance from centre
+for who, deg in SEATS.items():
+    off = 40 if who == "me" else 0                       # my plate nudged toward the middle
+    px, py = seat_xy(deg, PD - off)
+    gx, gy = seat_xy(deg - 24, PD + 40)
+    glass(gx, gy, "#e9c46a")
+    cx_, cy_ = seat_xy(deg + 22, PD + 25)
+    chopsticks(cx_, cy_, deg + 90 + 15)
+    plate(px, py, PR)
+    if who == "bf":
+        # shells only: shrimp heads with feelers, empty curled shell strips, tail fans
+        def shell_head(hx, hy, rot, L=40):
+            a = math.radians(rot)
+            ux, uy = math.cos(a), math.sin(a)
+            vx, vy = -uy, ux
+            P = lambda f, g: (hx + ux * f * L + vx * g * L, hy + uy * f * L + vy * g * L)  # noqa: E731
+            body = [P(-.55, .38), P(.05, .42), P(.45, .22), P(.95, .06), P(.5, -.02), P(.45, -.24),
+                    P(.05, -.40), P(-.55, -.34), P(-.62, 0)]
+            s.fill_poly(body, "#fff4ec"); s.wash_poly(body, SHRIMP, .92, spread=2)
+            s.wash_poly(body[:4] + [P(.1, .1), P(-.5, .12)], SHRIMP_DK, .5, spread=2, edge=False)
+            s.ink_poly(body, w=1.3)
+            e = P(.3, .12)
+            s.wash(f"M{e[0]:.1f},{e[1]:.1f} m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0", "#2a2522", .95, edge=False, spread=1, blur=.3)
+            for g, c in ((.25, 1.0), (-.2, .7)):
+                p0, p1, p2 = P(.55, g * .3), P(1.3, g + .3), P(1.9, g * 2.2)
+                s.curve(f"M{p0[0]:.1f},{p0[1]:.1f} Q{p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}", w=.85, opacity=.75)
+            for k in range(4):  # legs
+                q0 = P(-.3 + k * .15, -.34 + k * .02); q1 = P(-.36 + k * .15, -.62)
+                s.ink([q0, q1], w=.8, opacity=.6, double=False)
+
+        def shell_strip(sx, sy, r, a0, a1):
+            outer = ellipse_pts(sx, sy, r, r, n=12, t0=math.radians(a0), t1=math.radians(a1))
+            inner = ellipse_pts(sx, sy, r * .62, r * .62, n=12, t0=math.radians(a0), t1=math.radians(a1))[::-1]
+            band = outer + inner
+            s.fill_poly(band, "#fff4ec"); s.wash_poly(band, SHRIMP, .8, spread=2); s.ink_poly(band, w=1.0)
+            for k in range(2, 12, 3):
+                s.ink([outer[k], inner[11 - k]], w=.7, opacity=.5, double=False)
+
+        def tail_fan(tx, ty, rot, L=22):
+            a = math.radians(rot)
+            fan = [(tx, ty)]
+            for sp in (-.55, -.18, .18, .55):
+                fan.append((tx + math.cos(a + sp) * L, ty + math.sin(a + sp) * L))
+            s.fill_poly(fan, "#fff4ec"); s.wash_poly(fan, SHRIMP_DK, .9, spread=2); s.ink_poly(fan, w=1.0)
+            for q in fan[2:4]:
+                s.ink([(tx, ty), q], w=.6, opacity=.5, double=False)
+
+        shell_strip(px - 30, py + 30, 26, 200, 420)
+        shell_strip(px + 34, py + 36, 24, 160, 380)
+        shell_strip(px + 44, py - 46, 22, 90, 300)
+        for (dx, dy, rot) in ((-62, 30, 200), (62, 0, 20), (-10, 66, 90)):
+            tail_fan(px + dx, py + dy, rot)
+        for (dx, dy, rot) in ((-42, -40, 200), (22, -14, -35), (-38, 8, 140)):
+            shell_head(px + dx, py + dy, rot, L=44)
+    elif who == "friend":
+        for (dx, dy, R, a0) in ((-28, -22, 28, 200), (24, -26, 28, 250), (-26, 26, 27, 150), (26, 22, 27, 300), (0, 0, 28, 220)):
+            shrimp(px + dx * 1.1, py + dy * 1.1, R * 1.1, a0, a0 + 220, peeled=True, scale=1.4)
 
 if __name__ == "__main__":
     print(s.save(Path(__file__).resolve().parents[1] / "shrimp-bowl.jpg"))
