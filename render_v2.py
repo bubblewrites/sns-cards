@@ -6,7 +6,7 @@ Card types (each card dict has "type"):
   insight   – accent background, the essay's key insight, large
   capture   – "reading screenshot" of a longer passage; **bold** spans kept from the original
   highlight – book-page paragraph with one [[highlighted]] sentence
-  bubbles   – chat bubbles (list "lines") + optional narration "text"
+  bubbles   – chat bubbles (list "lines") + optional narration "text" below and "lead" above
   sketch    – urban sketch image ("image" path) + quote below
   cta       – closing card pointing to the full essay
 """
@@ -90,6 +90,7 @@ body.paper { background:#FBF8F1; }
        font-size:42px; padding:24px 36px; border-radius:40px 40px 10px 40px; }
 .bub:nth-child(2) { margin-right:24px; } .bub:nth-child(3) { margin-right:48px; }
 .narr { font-size:var(--fs); line-height:1.85; font-weight:600; }
+.narr.lead { margin-bottom:56px; }
 
 /* sketch */
 body.sketch { background:#F6F2EA; padding:70px 72px 64px; align-items:center; }
@@ -191,7 +192,9 @@ def render_card(post, i, card, n):
         return wrap(t, cls, fs, f'<div class="page-head"><span>{series}</span><span>{i + 1} / {n}</span></div>{inner}{bottom()}')
     elif k == "bubbles":
         bubs = "".join(f'<div class="bub">{esc(l)}</div>' for l in card["lines"])
-        inner = f"""<div class="main"><div class="bubbles">{bubs}</div><div class="narr pre">{esc(text)}</div></div>"""
+        lead = card.get("lead", "")
+        lead_html = f'<div class="narr lead pre">{esc(lead)}</div>' if lead else ""
+        inner = f"""<div class="main">{lead_html}<div class="bubbles">{bubs}</div><div class="narr pre">{esc(text)}</div></div>"""
         fs = fs_for(text, "bubbles")
     elif k == "sketch":
         cls = "sketch"
