@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/15",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "매일 아침 출근길\n사표를 쓰는\n사람들이 있다.\n물론 머릿속으로.",
-        "note": "장면 예: 출근길 지하철 손잡이를 잡고 머릿속 사표를 접는 범생이(머리 위에 접힌 종이)"
+        "type": "image",
+        "image": "art/2026-12-07/p12-cover.png",
+        "alt": "지수 그림 표지 (사표)"
       },
       {
         "type": "capture",
@@ -29,7 +29,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-07/p12-sketch.png",
         "text": "나는 지금 과거에 발이 묶여 머무는 것인가,\n아니면 머무르는 쪽이\n지금의 나에게 더 좋은 선택이라\n판단해서 머무는 것인가."
       },
       {
