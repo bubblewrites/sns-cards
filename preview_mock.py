@@ -48,7 +48,7 @@ def short_caption(text):
 
 
 def fmt_caption(text):
-    s = html.escape(text)
+    s = html.escape(text, quote=False)  # quote=False: "    s = html.escape(text)#x27;" would be caught by the hashtag regex
     return re.sub(r"(#[^\s#]+)", r'<span class="tag">\1</span>', s)
 
 
