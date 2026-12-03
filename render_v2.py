@@ -236,6 +236,14 @@ def render_card(post, i, card, n):
         return wrap(t, cls, fs, f"""<style>:root{{--imgh:{imgh}px}}</style><div class="frame"><img src="{img}"></div>
               <div class="sk-q pre">{esc(text)}</div><div class="src sk-src">「{title}」</div>
               <div style="flex:1"></div>{bottom()}""")
+    elif k == "placeholder":
+        # empty slot for 지수's drawn cover: shows the planned cover sentence so she can draw around it
+        inner = f"""<div class="main" style="border:6px dashed var(--accent);border-radius:36px;padding:70px 64px;justify-content:center">
+          <div class="kicker" style="color:var(--accent);opacity:1;font-weight:700">{esc(card.get('label', '표지 그림 자리 — 지수 님이 채워 주세요'))}</div>
+          <div class="big pre" style="color:var(--ink)">{esc(text)}</div>
+          <div class="src" style="margin-top:40px;color:var(--ink)">{esc(card.get('note', ''))}</div></div>"""
+        fs = round(fs_for(text, "cover") * 0.85)
+        cls = "light"
     elif k == "image":
         # a finished picture supplied by 지수 (e.g. her drawn cover) — fill the card, keep aspect, no overlay
         img = Path(card["image"]).resolve().as_uri()
