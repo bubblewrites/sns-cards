@@ -116,6 +116,9 @@ body.has-char .src, body.has-char .swipe { max-width:470px; }
 body.solid .char-halo { background:rgba(255,255,255,.16); }
 body.light .char-halo { background:var(--soft); opacity:.55; }
 .char-wrap img { position:relative; display:block; height:var(--ch); width:auto; }
+/* cover with a drawn scene (card["scene"]) — 12/03 reference: text on top, situation drawing below */
+body.has-scene .main { justify-content:flex-start; padding-top:40px; position:relative; z-index:2; }
+.scene-img { position:absolute; left:0; bottom:var(--sb,100px); width:1080px; height:auto; z-index:1; }
 /* light cover variant */
 body.light { background:var(--bg); color:var(--ink); }
 body.light .big { color:var(--ink); }
@@ -175,6 +178,12 @@ def render_card(post, i, card, n):
         inner = f"""<div class="main"><div class="big pre">{esc(text)}</div><div class="rule"></div>
                     <div class="src">{sub}</div><div class="swipe">넘겨서 읽기 →</div></div>"""
         fs = round(fs_for(text, "cover") * card.get("font_scale", 1))
+        sc = card.get("scene")
+        if sc:
+            cls = "light has-scene"
+            inner = f"""<div class="main"><div class="big pre">{esc(text)}</div>
+                    <div class="src" style="margin-top:28px">『{series}』{'<br>「' + title + '」' if title != series else ''}</div></div>
+                    <img class="scene-img" style="--sb:{sc.get('bottom', 100)}px" src="{Path(sc['image']).resolve().as_uri()}">"""
         ch = card.get("character")
         if ch:
             light = card.get("style") == "light"

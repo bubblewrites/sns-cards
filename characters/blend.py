@@ -11,9 +11,17 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 
-def blend(sketch, pose, fx, fy, h, out):
+def blend(sketch, pose, fx, fy, h, out, thin=2):
+    """thin: how many px (at pose resolution) to thin the thick sheet outline so it matches the pen lines of the sketch."""
     base = Image.open(sketch).convert("RGB")
     p = Image.open(pose).convert("RGBA")
+    if thin:
+        import cv2
+        arr = np.asarray(p).copy()
+        k = np.ones((2 * thin + 1, 2 * thin + 1), np.uint8)
+        arr[..., :3] = cv2.dilate(arr[..., :3], k)        # brighter wins -> dark lines get thinner
+        arr[..., 3] = cv2.erode(arr[..., 3], np.ones((3, 3), np.uint8), iterations=thin + 1)
+        p = Image.fromarray(arr, "RGBA")
     p = p.resize((round(p.width * h / p.height), h), Image.LANCZOS)
     a = np.asarray(p).astype(np.float32)
     rgb, al = a[..., :3], a[..., 3:]
@@ -22,10 +30,15 @@ def blend(sketch, pose, fx, fy, h, out):
     lum = rgb.mean(axis=2, keepdims=True) / 255.0
     sat = (rgb.max(axis=2, keepdims=True) - rgb.min(axis=2, keepdims=True)) / 255.0
     paper = np.array([247, 241, 228], np.float32)
-    ink = np.array([42, 37, 34], np.float32)
+    ink = np.array([58, 50, 44], np.float32)   # warm pen grey, softer than pure black
     lum = np.clip((lum - 0.25) / 0.6, 0, 1)    # stronger contrast: lines dark, body clean
     toned = ink + (paper - ink) * lum           # grayscale parts -> ink..paper
     rgb = np.where(sat > 0.18, rgb * 0.92 + paper * 0.08, toned)  # keep colored bits (ribbon, blush, marks)
+    # soft watercolour shading on the side away from the light, so the figure sits in the painting
+    hh, ww = rgb.shape[:2]
+    xs = np.linspace(0, 1, ww)[None, :, None]
+    shade = np.clip((xs - 0.55) / 0.45, 0, 1) * 0.16
+    rgb = rgb * (1 - shade) + np.array([150, 130, 120], np.float32) * shade
     p = Image.fromarray(np.concatenate([rgb, al], axis=2).clip(0, 255).astype(np.uint8), "RGBA")
     # soft floor shadow
     sh = Image.new("RGBA", base.size, (0, 0, 0, 0))
@@ -44,4 +57,4 @@ def blend(sketch, pose, fx, fy, h, out):
 
 if __name__ == "__main__":
     a = sys.argv
-    print(blend(a[1], a[2], int(a[3]), int(a[4]), int(a[5]), a[6]))
+    print(blend(a[1], a[2], int(a[3]), int(a[4]), int(a[5]), a[6], int(a[7]) if len(a) > 7 else 2))
