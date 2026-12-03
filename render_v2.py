@@ -107,6 +107,21 @@ body.sketch .bottom { width:100%; }
 .pill { display:inline-flex; align-items:center; gap:14px; padding:20px 40px; border:3px solid #fff; border-radius:60px;
         font-family:'Noto Sans CJK KR',sans-serif; font-size:30px; }
 .pill svg { width:36px; height:36px; flex:none; }
+/* cover with character (card["character"]) */
+body.has-char { position:relative; }
+body.has-char .main { justify-content:flex-start; padding-top:70px; position:relative; z-index:2; }
+body.has-char .src, body.has-char .swipe { max-width:470px; }
+.char-wrap { position:absolute; right:60px; bottom:150px; z-index:1; display:flex; align-items:flex-end; justify-content:center; }
+.char-halo { position:absolute; left:50%; bottom:6%; transform:translateX(-50%); width:var(--halo,118%); aspect-ratio:1/1; border-radius:50%; }
+body.solid .char-halo { background:rgba(255,255,255,.16); }
+body.light .char-halo { background:var(--soft); opacity:.55; }
+.char-wrap img { position:relative; display:block; height:var(--ch); width:auto; }
+/* light cover variant */
+body.light { background:var(--bg); color:var(--ink); }
+body.light .big { color:var(--ink); }
+body.light .rule { background:var(--accent); }
+body.light .src { color:var(--ink); }
+body.light .swipe { color:var(--accent); opacity:1; font-weight:700; }
 """
 
 
@@ -160,6 +175,13 @@ def render_card(post, i, card, n):
         inner = f"""<div class="main"><div class="big pre">{esc(text)}</div><div class="rule"></div>
                     <div class="src">{sub}</div><div class="swipe">넘겨서 읽기 →</div></div>"""
         fs = round(fs_for(text, "cover") * card.get("font_scale", 1))
+        ch = card.get("character")
+        if ch:
+            light = card.get("style") == "light"
+            cls = ("light" if light else "solid") + " has-char"
+            img = Path(ch["image"]).resolve().as_uri()
+            inner += (f'<div class="char-wrap" style="--ch:{ch.get("height", 520)}px;right:{ch.get("right", 60)}px;--halo:{ch.get("halo", "118%")}">'
+                      f'<div class="char-halo"></div><img src="{img}"></div>')
     elif k == "insight":
         cls = "solid"
         kicker = esc(card.get("kicker", ""))
