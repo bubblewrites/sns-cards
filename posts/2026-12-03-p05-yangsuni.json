@@ -10,7 +10,13 @@
     "cards": [
       {
         "type": "cover",
-        "text": "나도 크면\n저런 사람을 만나겠지.\n서로가 없으면 안 되는\n애틋한 사람을."
+        "text": "나도 크면\n저런 사람을 만나겠지.\n서로가 없으면 안 되는\n애틋한 사람을.",
+        "style": "light",
+        "character": {
+          "image": "characters/poses/moved.png",
+          "halo": "100%",
+          "right": 40
+        }
       },
       {
         "type": "capture",
