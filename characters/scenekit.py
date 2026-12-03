@@ -86,3 +86,72 @@ def sitting_person(s, hx, hy, r=90, lean=0, eyes="dots", cheeks=True, legs_visib
 def feet(s, x, y, r=90):
     """Two small dangling feet (draw after a seat cushion that hides the legs)."""
     s.raw("".join(f'<ellipse cx="{x + d * r * .3}" cy="{y}" rx="{r * .22}" ry="{r * .3}" fill="#fff" stroke="{LINE}" stroke-width="{SW}"/>' for d in (-1, 1)))
+
+
+# ---------- other people in 범생이's exact drawing style ----------
+def _variant(pose_path):
+    """Bald version of a sheet pose (ponytail + band removed), cached next to the poses."""
+    import cv2
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parent))
+    from variants import fit_head, remove_ponytail
+    src = Path(pose_path)
+    out = src.parent / "variants" / (src.stem + "-bald.png")
+    out.parent.mkdir(exist_ok=True)
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        cv2.imwrite(str(out), remove_ponytail(cv2.imread(str(src), cv2.IMREAD_UNCHANGED)))
+    im = cv2.imread(str(out), cv2.IMREAD_UNCHANGED)
+    cx, cy, r, th = fit_head(im)
+    return out, im.shape[1], im.shape[0], (cx, cy, r, th)
+
+
+def person(s, pose_path, cx, bottom, height, kind="man", lean=0):
+    """Mom/dad/friend etc. drawn from a 범생이 sheet pose without her ponytail & band.
+    kind='woman' adds a hair bun on top, kind='man' adds a small necktie, kind='plain' adds nothing."""
+    path, w0, h0, (hx, hy, hr, th) = _variant(pose_path)
+    k = height / h0
+    w = w0 * k
+    x0, y0 = cx - w / 2, bottom - height
+    HX, HY, HR, TH = x0 + hx * k, y0 + hy * k, hr * k, max(5, th * k)
+    data = base64.b64encode(path.read_bytes()).decode()
+    g = [f'<g transform="rotate({lean} {cx} {bottom})">']
+    if kind == "woman":  # bun on top, slightly left, drawn behind the head
+        bx, by = HX + HR * .2, HY - HR * 1.06
+        g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{HR * .34:.1f}" fill="#fff" stroke="{LINE}" stroke-width="{TH:.1f}"/>')
+        g.append(f'<path d="M{bx - HR * .16:.1f},{by - HR * .05:.1f} q{HR * .16:.1f},{-HR * .12:.1f} {HR * .3:.1f},{HR * .02:.1f}" fill="none" stroke="{LINE}" stroke-width="{TH * .55:.1f}" stroke-linecap="round"/>')
+    g.append(f'<image href="data:image/png;base64,{data}" x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{height}"/>')
+    if kind == "man":  # little necktie just under the chin
+        tx, ty, u = HX, HY + HR * .74, HR * .12
+        g.append(f'<path d="M{tx - u:.1f},{ty:.1f} L{tx + u:.1f},{ty:.1f} L{tx + u * .55:.1f},{ty + u * 1.1:.1f} L{tx - u * .55:.1f},{ty + u * 1.1:.1f} Z '
+                 f'M{tx - u * .5:.1f},{ty + u * 1.1:.1f} L{tx + u * .5:.1f},{ty + u * 1.1:.1f} L{tx + u * .85:.1f},{ty + u * 3.0:.1f} L{tx:.1f},{ty + u * 3.8:.1f} L{tx - u * .85:.1f},{ty + u * 3.0:.1f} Z" '
+                 f'fill="#5f7fb0" stroke="{LINE}" stroke-width="{TH * .6:.1f}" stroke-linejoin="round"/>')
+    g.append("</g>")
+    s.raw("".join(g))
+
+
+def scallop_path(cx, cy, rx, ry, n=12, bump=.18):
+    """Cloud/wool outline (for sheep dolls, bushes, clouds)."""
+    pts = [(cx + rx * math.cos(2 * math.pi * i / n), cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        ox, oy = mx - cx, my - cy
+        L = math.hypot(ox, oy) or 1
+        kk = math.hypot(x2 - x1, y2 - y1) * bump * 2.2
+        d += f" Q{mx + ox / L * kk:.1f},{my + oy / L * kk:.1f} {x2:.1f},{y2:.1f}"
+    return d + " Z"
+
+
+def sheep_back(s, cx, bottom, size=1.0):
+    """Plush sheep seen from behind (facing the wall), in the characters' line style."""
+    u = size
+    by = bottom - 60 * u
+    ears = "".join(f'<ellipse cx="{cx + d * 46 * u:.1f}" cy="{by - 70 * u:.1f}" rx="{22 * u:.1f}" ry="{11 * u:.1f}" fill="#f2cfc4" '
+                   f'transform="rotate({d * 18} {cx + d * 46 * u:.1f} {by - 70 * u:.1f})"/>' for d in (-1, 1))
+    legs = "".join(f'<rect x="{cx + d * 26 * u - 9 * u:.1f}" y="{bottom - 16 * u:.1f}" width="{18 * u:.1f}" height="{16 * u:.1f}" rx="{6 * u:.1f}" fill="#4a403b"/>' for d in (-1, 1))
+    s.raw(f'<g stroke="{LINE}" stroke-width="{6 * u:.1f}" stroke-linejoin="round" fill="#fff">{legs}{ears}'
+          f'<path d="{scallop_path(cx, by - 74 * u, 40 * u, 32 * u, n=9)}"/>'
+          f'<path d="{scallop_path(cx, by, 66 * u, 52 * u, n=13)}"/>'
+          f'<path d="{scallop_path(cx, by + 22 * u, 14 * u, 12 * u, n=6, bump=.25)}"/></g>'
+          f'<path d="M{cx - 50 * u:.1f},{by - 46 * u:.1f} Q{cx:.1f},{by - 30 * u:.1f} {cx + 50 * u:.1f},{by - 46 * u:.1f}" fill="none" stroke="#d4566c" stroke-width="{6 * u:.1f}" stroke-linecap="round"/>')

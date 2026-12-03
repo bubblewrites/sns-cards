@@ -21,16 +21,22 @@ def extract(sheet, box, out, scale=3):
     crop = cv2.addWeighted(crop, 1.5, blur, -0.5, 0)  # unsharp
     h, w = crop.shape[:2]
     gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    # background = bright and low-saturation, connected to the border
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    bright = ((gray > 225) & (hsv[..., 1] < 40)).astype(np.uint8)
-    mask = np.zeros((h + 2, w + 2), np.uint8)
-    flood = bright.copy() * 255
-    for sx, sy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)] + [(x, 0) for x in range(0, w, 25)] + [(x, h - 1) for x in range(0, w, 25)] + [(0, y) for y in range(0, h, 25)] + [(w - 1, y) for y in range(0, h, 25)]:
+    # foreground ink + coloured bits; close small gaps in the outline (e.g. at the shoulders) so the body
+    # isn't treated as background, then shrink back so the edge stays on the outline
+    fg = ((gray < 150) | (hsv[..., 1] > 60)).astype(np.uint8)
+    k = max(3, int(round(3 * scale)))
+    kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))
+    d = cv2.dilate(fg, kern)
+    flood = (1 - d).astype(np.uint8) * 255
+    pad = np.zeros((h + 2, w + 2), np.uint8)
+    for sx, sy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)] + [(x, 0) for x in range(0, w, 15)] + [(x, h - 1) for x in range(0, w, 15)] + [(0, y) for y in range(0, h, 15)] + [(w - 1, y) for y in range(0, h, 15)]:
         if flood[sy, sx] == 255:
-            cv2.floodFill(flood, mask, (sx, sy), 128)
-    bg = (flood == 128).astype(np.uint8)
-    bg = cv2.morphologyEx(bg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+            cv2.floodFill(flood, pad, (sx, sy), 128)
+    sil = (flood != 128).astype(np.uint8)
+    sil = cv2.erode(sil, kern)
+    sil = sil | fg  # never cut the ink itself
+    bg = 1 - sil
     alpha = (1 - bg) * 255
     alpha = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 0.8).clip(0, 255).astype(np.uint8)
     rgba = cv2.cvtColor(crop, cv2.COLOR_BGR2BGRA)
