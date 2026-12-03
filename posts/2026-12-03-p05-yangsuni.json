@@ -9,14 +9,9 @@
     "url": "",
     "cards": [
       {
-        "type": "cover",
-        "text": "나도 크면\n저런 사람을 만나겠지.\n서로가 없으면 안 되는\n애틋한 사람을.",
-        "style": "light",
-        "scene": {
-          "image": "characters/scenes/yangsuni.png",
-          "bottom": 115
-        },
-        "font_scale": 0.88
+        "type": "image",
+        "image": "art/2026-12-04/p05-cover.png",
+        "alt": "지수 그림 표지"
       },
       {
         "type": "capture",
@@ -25,7 +20,7 @@
       },
       {
         "type": "sketch",
-        "image": "sketches/drawn/sheep-wall-char.jpg",
+        "image": "art/2026-12-04/p05-sketch.png",
         "text": "아빠는 그걸 보고 픽 웃으며 엄마를 달랬고,\n양순이는 며칠 못 가\n다시 정면을 보고 앉았다."
       },
       {

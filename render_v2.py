@@ -236,6 +236,11 @@ def render_card(post, i, card, n):
         return wrap(t, cls, fs, f"""<style>:root{{--imgh:{imgh}px}}</style><div class="frame"><img src="{img}"></div>
               <div class="sk-q pre">{esc(text)}</div><div class="src sk-src">「{title}」</div>
               <div style="flex:1"></div>{bottom()}""")
+    elif k == "image":
+        # a finished picture supplied by 지수 (e.g. her drawn cover) — fill the card, keep aspect, no overlay
+        img = Path(card["image"]).resolve().as_uri()
+        return f"""<!doctype html><html><head><meta charset="utf-8"><style>html,body{{margin:0;width:1080px;height:1350px;overflow:hidden;background:#fff}}
+        img{{width:1080px;height:1350px;object-fit:cover;display:block}}</style></head><body><img src="{img}"></body></html>"""
     elif k == "cta":
         cls = "solid"
         inner = f"""<div class="main"><div class="cta-t pre">{esc(card.get('text', '이 문장이 필요한\n누군가에게 보내 주세요'))}</div>
