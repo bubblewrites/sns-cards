@@ -14,7 +14,7 @@
         "style": "light",
         "scene": {
           "image": "characters/scenes/yangsuni.png",
-          "bottom": 150
+          "bottom": 115
         },
         "font_scale": 0.88
       },

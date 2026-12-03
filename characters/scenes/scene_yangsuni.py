@@ -13,11 +13,11 @@ s = Scene(1080, 760)
 # --- background (soft lines only) ---
 s.raw(f'''<g fill="none" stroke="{L}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
   <line x1="20" y1="700" x2="1060" y2="700"/>
-  <rect x="600" y="150" width="300" height="250" rx="10" fill="{F}"/>
-  <line x1="750" y1="150" x2="750" y2="400"/><line x1="600" y1="275" x2="900" y2="275"/>
-  <path d="M575,130 L925,130"/>
-  <path d="M585,135 q-14,140 6,300 l40,0 q-10,-150 0,-300 z" fill="#f6dce2"/>
-  <path d="M915,135 q14,140 -6,300 l-40,0 q10,-150 0,-300 z" fill="#f6dce2"/>
+  <rect x="610" y="230" width="280" height="200" rx="10" fill="{F}"/>
+  <line x1="750" y1="230" x2="750" y2="430"/><line x1="610" y1="330" x2="890" y2="330"/>
+  <path d="M585,212 L915,212"/>
+  <path d="M595,217 q-12,110 6,240 l36,0 q-8,-120 0,-240 z" fill="#f6dce2"/>
+  <path d="M905,217 q12,110 -6,240 l-36,0 q8,-120 0,-240 z" fill="#f6dce2"/>
   <rect x="24" y="520" width="250" height="130" rx="14" fill="{F}"/>
   <line x1="149" y1="535" x2="149" y2="635"/>
   <line x1="46" y1="650" x2="46" y2="690"/><line x1="252" y1="650" x2="252" y2="690"/>
@@ -28,7 +28,7 @@ sheep_back(s, 92, 520, size=0.78)
 # --- mom & dad leaning toward each other ---
 person(s, "characters/poses/shy.png", cx=300, bottom=740, height=440, kind="man", lean=4)
 person(s, "characters/poses/shy.png", cx=560, bottom=740, height=410, kind="woman", lean=-5)
-s.raw(f'<path d="M432,206 c-12,-22 -44,-15 -39,8 c3,17 25,29 39,41 c14,-12 36,-24 39,-41 c5,-23 -27,-30 -39,-8 z" '
+s.raw(f'<path d="M432,262 c-12,-22 -44,-15 -39,8 c3,17 25,29 39,41 c14,-12 36,-24 39,-41 c5,-23 -27,-30 -39,-8 z" '
       f'fill="#e0566a" stroke="{LINE}" stroke-width="6" stroke-linejoin="round"/>')
 
 # --- little 범생이 on the right, facing left toward them ---
