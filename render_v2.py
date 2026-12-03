@@ -56,6 +56,8 @@ body.solid .src { color:#fff; opacity:.9; }
 .big { font-size:var(--fs); line-height:1.55; font-weight:700; }
 .swipe { margin-top:40px; font-family:'Noto Sans CJK KR',sans-serif; font-size:26px; opacity:.85; }
 .kicker { font-family:'Noto Sans CJK KR',sans-serif; font-size:28px; letter-spacing:.04em; opacity:.85; margin-bottom:36px; }
+/* insight lead line: 12/04 지수 — almost the size of the main text (it was too small to read) */
+.kicker.lead-big { font-family:inherit; font-size:calc(var(--fs) * .72); line-height:1.5; letter-spacing:0; font-weight:500; opacity:.92; margin-bottom:44px; }
 
 /* quote */
 .mark { font-size:150px; line-height:.6; color:var(--soft); height:70px; }
@@ -89,6 +91,9 @@ body.paper { background:#FBF8F1; }
 .bub { align-self:flex-end; max-width:78%; background:var(--accent); color:#fff; font-family:'Noto Sans CJK KR',sans-serif;
        font-size:42px; padding:24px 36px; border-radius:40px 40px 10px 40px; }
 .bub:nth-child(2) { margin-right:24px; } .bub:nth-child(3) { margin-right:48px; }
+/* the other person's bubble sits on the left (12/04 지수) */
+.bub.left { align-self:flex-start; margin-right:0 !important; background:#fff; color:var(--ink); border:3px solid var(--soft);
+            border-radius:40px 40px 40px 10px; }
 .narr { font-size:var(--fs); line-height:1.85; font-weight:600; }
 .narr.lead { margin-bottom:56px; }
 
@@ -194,7 +199,7 @@ def render_card(post, i, card, n):
     elif k == "insight":
         cls = "solid"
         kicker = esc(card.get("kicker", ""))
-        inner = f"""<div class="main">{f'<div class="kicker">{kicker}</div>' if kicker else ''}
+        inner = f"""<div class="main">{f'<div class="kicker lead-big">{kicker}</div>' if kicker else ''}
                     <div class="big pre">{esc(text)}</div></div>"""
         fs = fs_for(text, "insight")
     elif k == "quote":
@@ -222,7 +227,8 @@ def render_card(post, i, card, n):
         fs = fs_for(text, "highlight")
         return wrap(t, cls, fs, f'<div class="page-head"><span>{series}</span><span>{i + 1} / {n}</span></div>{inner}{bottom()}')
     elif k == "bubbles":
-        bubs = "".join(f'<div class="bub">{esc(l)}</div>' for l in card["lines"])
+        sides = card.get("sides", [])
+        bubs = "".join(f'<div class="bub{" left" if j < len(sides) and sides[j] == "left" else ""}">{esc(l)}</div>' for j, l in enumerate(card["lines"]))
         lead = card.get("lead", "")
         lead_html = f'<div class="narr lead pre">{esc(lead)}</div>' if lead else ""
         inner = f"""<div class="main">{lead_html}<div class="bubbles">{bubs}</div><div class="narr pre">{esc(text)}</div></div>"""

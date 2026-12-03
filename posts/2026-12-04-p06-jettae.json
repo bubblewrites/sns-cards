@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/8",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "우리는 왜\n'제때'에 집착할까",
-        "note": "표지 문장 = 글 제목 · 장면 예: 밤에 휴대폰 피드를 보는 범생이, 멈춘 시계"
+        "type": "image",
+        "image": "art/2026-12-04/p06-cover.png",
+        "alt": "지수 그림 표지 (제때)"
       },
       {
         "type": "capture",
@@ -33,7 +33,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-04/p06-sketch.png",
         "text": "개나리가 한겨울에 피지 않는다고 해서\n죽은 것이 아니듯,\n당신의 삶에 아직 눈에 띄는 열매가\n맺히지 않았다고 해서\n스스로를 다그칠 필요는 없다."
       },
       {

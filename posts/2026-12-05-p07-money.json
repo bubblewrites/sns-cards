@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/54",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "돈, 돈, 돈,\n내 불안의 원천",
-        "note": "장면 예: 침대에 누워 숙소 가격을 보다가 휴대폰을 엎어 둔 범생이"
+        "type": "image",
+        "image": "art/2026-12-05/p07-cover.png",
+        "alt": "지수 그림 표지 (돈)"
       },
       {
         "type": "capture",
@@ -25,7 +25,11 @@
           "이번 주말에 어디라도 여행 갈까?",
           "그래, 기분 전환하고 오자."
         ],
-        "text": "좀 괜찮아 보이는 곳은 17만 원.\n수영도 하고 제대로 놀려면 25만 원.\n…\n이 돈이면 나스닥 ETF를 더 사지."
+        "text": "좀 괜찮아 보이는 곳은 17만 원.\n수영도 하고 제대로 놀려면 25만 원.\n…\n이 돈이면 나스닥 ETF를 더 사지.",
+        "sides": [
+          "left",
+          "right"
+        ]
       },
       {
         "type": "highlight",
@@ -37,7 +41,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-05/p07-sketch.png",
         "text": "다람쥐는 묻어 둔 도토리를\n다 찾아 먹지 못한다고 한다.\n어디 묻었는지 잊어버린 도토리는\n이듬해 봄 싹을 틔워 나무가 된다."
       },
       {

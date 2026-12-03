@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/14",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "내 걱정의 91.4%는\n일어나지 않는다",
-        "note": "표지 문장 = 글 제목 · 장면 예: 머리 위 먹구름 시나리오를 안고 잠 못 드는 범생이"
+        "type": "image",
+        "image": "art/2026-12-05/p09-cover.png",
+        "alt": "지수 그림 표지 (걱정)"
       },
       {
         "type": "capture",
@@ -29,7 +29,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-05/p09-sketch.png",
         "text": "그때는 분명 불행이라 믿었던 일이\n몇 년 후에는 가장 의미 있는 전환점이 되고,\n너무나도 간절히 원했던 일이 이루어지고 보니\n오히려 나를 엉뚱하게 위기에 몰아넣기도 한다."
       },
       {
