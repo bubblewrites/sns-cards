@@ -89,7 +89,7 @@ body.paper { background:#FBF8F1; }
 /* bubbles */
 .bubbles { display:flex; flex-direction:column; gap:26px; margin-bottom:64px; }
 .bub { align-self:flex-end; max-width:78%; background:var(--accent); color:#fff; font-family:'Noto Sans CJK KR',sans-serif;
-       font-size:42px; padding:24px 36px; border-radius:40px 40px 10px 40px; }
+       font-size:42px; padding:24px 36px; white-space:pre-line; border-radius:40px 40px 10px 40px; }
 .bub:nth-child(2) { margin-right:24px; } .bub:nth-child(3) { margin-right:48px; }
 /* the other person's bubble sits on the left (12/04 지수) */
 .bub.left { align-self:flex-start; margin-right:0 !important; background:#fff; color:var(--ink); border:3px solid var(--soft);
