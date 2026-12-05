@@ -215,7 +215,7 @@ def render_card(post, i, card, n):
         return f"""<!doctype html><html><head><meta charset="utf-8"><style>:root{{{css_vars}}}{CSS}</style></head>
         <body class="capture">
           <div class="cap-head"><div class="avatar">버</div><div class="who"><b>{AUTHOR}</b><span>{esc(post.get('date',''))}</span></div></div>
-          {f'<div class="cap-title">{title}</div><div class="cap-sub">{esc(post.get("subtitle",""))}</div>' if head_title else ''}
+          {f'<div class="cap-title">{esc(card.get("title", post["title"]))}</div><div class="cap-sub">{esc(post.get("subtitle",""))}</div>' if head_title else ''}
           <div class="cap-line"></div>
           <div class="cap-body">{paras}</div>
           <div class="cap-foot"><span>{HANDLE}</span><span>{i + 1} / {n}</span></div>
