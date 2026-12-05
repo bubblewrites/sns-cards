@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/43",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "낭만의 대가",
-        "note": "표지 문장 = 글 제목 · 장면 예(귀엽게): 미용실 거울 앞, 포니테일이 싹뚝 잘려 똥그란 찹쌀떡 단발이 된 범생이와 바닥에 떨어진 포니테일·빨간 고무줄 (간판·상호 글씨는 빼 주세요)"
+        "type": "image",
+        "image": "art/2026-12-07/p14-cover.png",
+        "alt": "지수 그림 표지 (낭만의 대가)"
       },
       {
         "type": "capture",
@@ -53,7 +53,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-07/p14-sketch.png",
         "text": "길가 유리창에 비친 내 모습은\n아직 초코송이 같고 웃기긴 하지만,\n이런 낭만에는\n이 정도 위험이 따르는 모양이다."
       },
       {
