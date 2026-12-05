@@ -198,7 +198,7 @@ def render_card(post, i, card, n):
                       f'<div class="char-halo"></div><img src="{img}"></div>')
     elif k == "insight":
         cls = "solid"
-        kicker = esc(card.get("kicker", ""))
+        kicker = esc(card.get("kicker", "")).replace("\n", "<br>")
         inner = f"""<div class="main">{f'<div class="kicker lead-big">{kicker}</div>' if kicker else ''}
                     <div class="big pre">{esc(text)}</div></div>"""
         fs = fs_for(text, "insight")
