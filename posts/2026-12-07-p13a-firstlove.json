@@ -9,9 +9,9 @@
     "url": "",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "저돌적인\n첫사랑",
-        "note": "표지 문장 = 글 제목 · 장면 예(귀엽게): 리트리버처럼 포니테일을 휘날리며 동아리방 문을 박차고 달려 들어가는 범생이, 머리 위엔 하트·음표, 눈은 반짝"
+        "type": "image",
+        "image": "art/2026-12-07/p13a-cover.png",
+        "alt": "지수 그림 표지 (저돌적인 첫사랑)"
       },
       {
         "type": "capture",
@@ -43,7 +43,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-07/p13a-sketch.png",
         "text": "우리는 단둘이 동아리방에서 만났고,\n햇살이 가득 담긴 그곳에서\n봄과 벚꽃과 사랑에 관한\n노래를 불렀다."
       },
       {
