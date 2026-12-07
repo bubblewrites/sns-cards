@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/3",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "나는 왜 나에게\n제일 가혹해질까",
-        "note": "장면 예: 휴대폰엔 친구에게 보낸 '괜찮아, 그럴 수 있지!' 메시지 — 정작 범생이는 모니터 옆 '난 왜 이럴까' 포스트잇 앞에서 고개를 푹 숙이고 있음"
+        "type": "image",
+        "image": "art/2026-12-10/p20-cover.png",
+        "alt": "지수 그림 표지 (나는 왜 나에게 이렇게까지 가혹해질까)"
       },
       {
         "type": "insight",
@@ -50,7 +50,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-10/p20-sketch.png",
         "text": "지금의 나를\n‘아직 변화 중인 존재’로\n남겨두는 것."
       },
       {
