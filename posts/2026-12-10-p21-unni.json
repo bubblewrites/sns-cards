@@ -9,9 +9,9 @@
     "url": "",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "“언니는 좋겠다.\n결혼할 사람을 만나서.”",
-        "note": "장면 예: 카페 창가 테이블, 맞은편 동생은 빨대로 얼음을 휘젓고, 범생이는 웃는 듯 마는 듯 듣고 있다"
+        "type": "image",
+        "image": "art/2026-12-10/p21-cover.png",
+        "alt": "지수 그림 표지 (언니는 좋겠다)"
       },
       {
         "type": "bubbles",
@@ -47,7 +47,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
+        "image": "art/2026-12-10/p21-sketch.png",
         "text": "한 사람과 함께 살아간다는 건\n그 모든 순간을 끌어안는 일이야.\n…\n좋은 사람을 만나는 것만으로\n좋은 관계가 완성되지는 않으니까."
       },
       {

@@ -9,9 +9,9 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/16",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "모든 선택이\n최선이어야만 하는\n당신에게",
-        "note": "장면 예: 카페 카운터 앞, 아메리카노·라테·과일주스가 적힌 메뉴판을 두 바퀴째 올려다보는 범생이"
+        "type": "image",
+        "image": "art/2026-12-11/p22-cover.png",
+        "alt": "지수 그림 표지 (모든 선택)"
       },
       {
         "type": "capture",
@@ -45,8 +45,8 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
-        "text": "에너지가 한정되어 있음을 인정하고,\n정말 중요한 선택에 집중하기 위해\n나머지에서는 의도적으로\n물러나는 것이다."
+        "image": "art/2026-12-11/p22-sketch.png",
+        "text": "모든 결정에 최선의 선택을 하려다\n지쳐버리기보다, “충분히 괜찮은” 선택을 하고\n남은 에너지로 그것을 온전히 누리는 편이\n결국에는 더 나은 삶을 만들 수 있다."
       },
       {
         "type": "quote",
