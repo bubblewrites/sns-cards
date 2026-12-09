@@ -83,7 +83,7 @@ body.capture { background:#FFFFFF; padding:0; }
 /* highlight */
 body.paper { background:#FBF8F1; }
 .page-head { font-family:'Noto Sans CJK KR',sans-serif; font-size:24px; color:#9a948a; display:flex; justify-content:space-between; }
-.para { font-size:var(--fs); line-height:2.0; color:#3a3631; }
+.para { font-size:var(--fs); line-height:2.0; color:#3a3631; white-space:pre-line; }
 .hl { background:linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 92%, transparent 92%); font-weight:700; color:#1d1b18; }
 
 /* bubbles */
