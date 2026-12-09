@@ -31,6 +31,7 @@
 6. **이미지 업로드**: 저장소에 커밋·푸시하고 raw URL이 열리는지 확인한다.
 7. **Buffer 초안 등록**(`create_post`, `saveToDraft: true`; **Instagram·Threads 모두 `schedulingType: automatic`**(12/02 지수 결정: 알림 게시는 너무 번거로워서 자동 게시로 바꿈)):
    - Instagram: 카드 이미지 전부(assets, altText 포함), `metadata.instagram = {type: post, shouldShareToFeed: true}`
+     - (12/10 확인) `upload_asset`은 커넥터 권한 오류가 날 수 있다. 그럴 땐 업로드 없이 `assets: [{image: {url: <raw 주소>, metadata: {altText}}}]`로 바로 넣으면 된다(카드 10장 이상도 `edit_post`로 한 번에 교체 가능).
    - Threads: 아래 '플랫폼별 최적화'의 형식(연결 스레드 — `metadata.threads.thread`에 전체, 바깥 text = 첫 항목), 링크 없음, topic 필수
 8. **체크리스트 갱신**: 해당 행 상태 `초안`, 메모에 "MM/DD 초안 · 카드 N장 · 형식 요약".
 9. **알림 메시지**: 오늘 초안 요약(글 제목, 카드 형식)과 승인 방법을 SendUserMessage로 보내고, **실제 게시 모습 미리보기**를 보낸다(격자 이미지 대신):
