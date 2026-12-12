@@ -9,10 +9,8 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/61",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "AI가 딸깍 푸는 문제,\n이렇게 오래\n공부해야 할까?",
-        "note": "장면 예: 칠판 앞에서 지문을 해설하는 범생이 선생님, 교실 창밖으로 몰아치는 비바람",
-        "font_scale": 1.25
+        "type": "image",
+        "image": "art/2026-12-13/p27-cover.png"
       },
       {
         "type": "bubbles",
@@ -54,8 +52,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
-        "note": "장면 예: 수업이 끝난 빈 교실, 칠판 위 시계와 줄 맞춘 책상 서른 개",
+        "image": "art/2026-12-13/p27-sketch.png",
         "text": "지문을 줄줄이 해설하는 나를 볼 때마다\n현타가 온다.\n\n나는 지금 서른 명의 45분을 쥐고 있다.\n30×45=1,350. 약 22시간이다."
       },
       {

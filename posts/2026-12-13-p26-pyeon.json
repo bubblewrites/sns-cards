@@ -9,9 +9,8 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/42",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "직장에도\n마음을 터놓을 사람\n한 명은 필요하다",
-        "note": "장면 예: 카페 테이블에 마주 앉아 따뜻한 커피를 한 잔씩 들고 이야기하는 범생이와 동료"
+        "type": "image",
+        "image": "art/2026-12-12/p26-cover.png"
       },
       {
         "type": "capture",
@@ -51,8 +50,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
-        "note": "장면 예: 카페 창가 테이블 위 나란히 놓인 따뜻한 커피 두 잔, 창밖은 저녁",
+        "image": "art/2026-12-12/p26-sketch.png",
         "text": "평소 같으면 목까지 차올라도\n참았을 이야기들이었다.\n한 시간가량 수다를 떨고 돌아오는 차 안에서,\n희한하게 마음이 좀 개운했다."
       },
       {

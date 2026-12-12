@@ -9,9 +9,8 @@
     "url": "https://brunch.co.kr/@f53ab91c46c6447/25",
     "cards": [
       {
-        "type": "placeholder",
-        "text": "불안핑에서\n벗어나는 법",
-        "note": "장면 예: 시끄러운 회오리바람 속에서 귀를 막고 선 범생이, 그 옆에 살짝 열린 문 하나"
+        "type": "image",
+        "image": "art/2026-12-14/p28-cover.png"
       },
       {
         "type": "quote",
@@ -44,8 +43,7 @@
       },
       {
         "type": "sketch",
-        "image": "art/sketch-placeholder.png",
-        "note": "장면 예: 살짝 열린 현관문과 문고리, 문틈으로 들어오는 바람과 빛",
+        "image": "art/2026-12-14/p28-sketch.png",
         "text": "가장 안전한 생존법은\n튼튼한 자물쇠를 채우는 것이 아니라\n언제든 밖으로 나갈 수 있도록\n문고리를 쥐고 있는 것이다."
       },
       {
