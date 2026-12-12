@@ -248,7 +248,7 @@ def render_card(post, i, card, n):
           <div class="kicker" style="color:var(--accent);opacity:1;font-weight:700">{esc(card.get('label', '표지 그림 자리 — 지수 님이 채워 주세요'))}</div>
           <div class="big pre" style="color:var(--ink)">{esc(text)}</div>
           <div class="src" style="margin-top:40px;color:var(--ink)">{esc(card.get('note', ''))}</div></div>"""
-        fs = round(fs_for(text, "cover") * 0.85)
+        fs = round(fs_for(text, "cover") * 0.85 * card.get("font_scale", 1))
         cls = "light"
     elif k == "image":
         # a finished picture supplied by 지수 (e.g. her drawn cover) — fill the card, keep aspect, no overlay
