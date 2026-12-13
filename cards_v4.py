@@ -23,12 +23,17 @@ from pathlib import Path
 
 HANDLE = "@bubblewrites95"
 
-# 테마 (지침 13). 첨부 지침의 테마 색이 오면 여기 값만 바꾸면 된다.
+# 테마 (12/14 지수 결정 — GUIDE ★절 표와 같게 유지 '앞으로의 세 가지 테마 디자인')
+#   bg = 기본 배경, point = 포인트, title = 제목색(지수가 이름으로 준 색 → 값은 제가 고름), ink = 본문 글자
+#   공통 아이보리 #FAF7EF. 배경은 테마 대표색 중심이되 매번 같은 색일 필요는 없다 → 카드별 "bg": "theme" | "ivory" | "night" | "wine"
+IVORY = "#FAF7EF"
 THEMES_V4 = {
-    "life":  {"label": "인생연구",        "bg": "#EEF2F7", "accent": "#2F4F78", "ink": "#1E2733", "hl": "#CBDDF2"},
-    "love":  {"label": "사랑의 기출문제",  "bg": "#F8EDEF", "accent": "#A9445C", "ink": "#3A262C", "hl": "#F3C6D1"},
-    "class": {"label": "범생이의 교실",    "bg": "#EEF4EF", "accent": "#2F6B4C", "ink": "#1F2E26", "hl": "#C9E4D2"},
+    "life":  {"label": "인생연구",       "mark": "line",  "bg": "#E4EFF7", "point": "#577D9F", "title": "#1F3550", "ink": "#24364F"},  # 소라색 · 짙은 남색
+    "love":  {"label": "사랑의 기출문제", "mark": "line",  "bg": "#FAECEC", "point": "#B65F70", "title": "#5B2333", "ink": "#46262F"},  # 밀크 핑크 · 다크 버건디
+    "class": {"label": "범생이의 교실",   "mark": "board", "bg": "#E5EEE4", "point": "#32634E", "title": "#2C4A3B", "ink": "#26392F"},  # 세이지 그린 · 칠판 녹색
 }
+# 예외 배경: night = 인생연구 밤 분위기 글(〈오늘 밤은 그냥 자도 돼〉처럼 짙은 남색 유지), wine = 사랑의 기출문제 무대·벨벳(〈줄리엣은 잠수 중〉, 부드러운 와인색)
+VARIANTS = {"night": {"bg": "#22324B", "fg": IVORY}, "wine": {"bg": "#7D4352", "fg": IVORY}}
 LEGACY = {"daily": "life", "edu": "class"}
 
 CSS = """
@@ -36,31 +41,48 @@ CSS = """
 html, body { width:1080px; height:1350px; overflow:hidden; }
 body { font-family:'Noto Serif CJK KR', serif; background:var(--bg); color:var(--ink); word-break:keep-all;
        position:relative; }
+body.on-ivory { background:var(--ivory); }
+body.on-dark { background:var(--dark); color:var(--light); }
 .foot { position:absolute; left:92px; right:92px; bottom:60px; display:flex; justify-content:space-between;
         font-family:'Noto Sans CJK KR',sans-serif; font-size:24px; letter-spacing:.02em; color:var(--ink); opacity:.5; }
+body.on-dark .foot, body.scene:not(.on-ivory) .foot { color:#fff; opacity:.6; }
 .wrap { position:absolute; left:92px; right:92px; top:110px; bottom:150px; display:flex; flex-direction:column;
         justify-content:center; }
 .pre { white-space:pre-line; }
+/* 시리즈 표시: 인생연구·사랑 = 작은 글자와 밑줄 / 교실 = 축소된 교실 문패 (첫 장에만) */
+.mark { position:absolute; left:92px; top:84px; font-family:'Noto Sans CJK KR',sans-serif; font-size:26px; font-weight:700; }
+.mark.line { color:var(--title); padding-bottom:6px; border-bottom:3px solid var(--point); letter-spacing:.04em; }
+.mark.board { color:#F4F1E4; background:var(--title); border:5px solid #B98A55; border-radius:10px; padding:8px 22px;
+              font-size:24px; letter-spacing:.06em; box-shadow:0 3px 0 rgba(0,0,0,.12); }
+body.scene:not(.on-ivory) .mark.line, body.on-dark .mark.line { color:#fff; border-color:rgba(255,255,255,.75); }
 /* 기본 본문형 */
 .body { font-size:var(--fs); line-height:1.78; font-weight:500; }
-.body b { font-weight:700; }
-.hl { background:linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 94%, transparent 94%); font-weight:700; }
+.body b { font-weight:700; color:var(--title); }
+body.on-dark .body b { color:var(--light); }
+.hl { background:linear-gradient(transparent 56%, var(--hl) 56%, var(--hl) 94%, transparent 94%); font-weight:700; color:var(--title); }
+body.on-dark .hl { color:var(--light); }
 .body p + p { margin-top:calc(var(--fs) * .9); }
-/* 장면·강조형 */
-body.scene { background:var(--accent); color:#fff; }
-body.scene .foot { color:#fff; opacity:.65; }
+/* 장면·강조형: 기본은 포인트색 바탕에 흰 글씨, "bg":"ivory"면 아이보리 바탕에 제목색 */
+body.scene { background:var(--point); color:#fff; }
+body.scene.on-ivory { background:var(--ivory); color:var(--title); }
+body.scene.on-dark { background:var(--dark); color:var(--light); }
 .label { font-family:'Noto Sans CJK KR',sans-serif; font-size:28px; letter-spacing:.03em; opacity:.8; margin-bottom:44px; }
 .big { font-size:var(--fs); line-height:1.58; font-weight:700; }
-.small { margin-top:48px; font-size:38px; line-height:1.7; font-weight:500; opacity:.88; }
+body.scene.on-ivory .big::after { content:""; display:block; width:72px; height:5px; background:var(--point); margin-top:44px; }
+.small { margin-top:48px; font-size:38px; line-height:1.7; font-weight:500; opacity:.9; }
 /* 그림 */
 body.image { background:#fff; }
 body.image img.full { position:absolute; inset:0; width:1080px; height:1350px; object-fit:cover; }
 body.image .foot { color:#fff; opacity:.9; text-shadow:0 1px 6px rgba(0,0,0,.45); }
-/* 스케치 */
+/* 스케치: 기본 아이보리 바탕 */
+body.sketch { background:var(--ivory); }
+body.sketch.on-theme { background:var(--bg); }
+body.sketch.on-dark { background:var(--dark); }
 body.sketch .wrap { top:96px; justify-content:flex-start; align-items:center; }
 .frame { background:#fff; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.10); }
 .frame img { display:block; max-width:856px; max-height:var(--imgh); width:auto; height:auto; }
-.sk { margin-top:56px; width:100%; text-align:center; font-size:var(--fs); line-height:1.72; font-weight:600; }
+.sk { margin-top:56px; width:100%; text-align:center; font-size:var(--fs); line-height:1.72; font-weight:600; color:var(--title); }
+body.on-dark .sk { color:var(--light); }
 """
 
 
@@ -95,21 +117,37 @@ def theme_of(post):
     return THEMES_V4[LEGACY.get(key, key)]
 
 
+def _hex_rgba(h, a):
+    h = h.lstrip("#")
+    return f"rgba({int(h[0:2],16)},{int(h[2:4],16)},{int(h[4:6],16)},{a})"
+
+
 def render_card(post, i, card, n):
     t = theme_of(post)
     k = card["type"]
     text = card.get("text", "")
+    bg = card.get("bg", "theme")          # theme | ivory | night | wine
     foot = f'<div class="foot"><span>{HANDLE}</span><span>{i + 1}/{n}</span></div>'
-    cls, inner, fs = k, "", 50
+    # 시리즈 표시는 첫 장에만(그림 장 제외). "mark": false로 끄고, 다른 장에서 "mark": true로 켤 수 있다.
+    show_mark = card.get("mark", i == 0 and k in ("text", "scene") and post.get("series_mark", True))
+    mark = f'<div class="mark {t["mark"]}">{_esc(t["label"])}</div>' if show_mark else ""
+    classes = [k]
+    if bg == "ivory":
+        classes.append("on-ivory")
+    elif bg in VARIANTS:
+        classes.append("on-dark")
+    elif k == "sketch" and bg == "theme" and card.get("bg"):
+        classes.append("on-theme")
+    fs = 50
     if k == "text":
         fs = _fs("text", text)
         paras = "".join(f"<p class='pre'>{_rich(p)}</p>" for p in text.split("\n\n"))
-        inner = f'<div class="wrap"><div class="body">{paras}</div></div>'
+        inner = f'{mark}<div class="wrap"><div class="body">{paras}</div></div>'
     elif k == "scene":
         fs = _fs("scene", text)
         label = f'<div class="label">{_esc(card["label"])}</div>' if card.get("label") else ""
         small = f'<div class="small pre">{_rich(card["small"])}</div>' if card.get("small") else ""
-        inner = f'<div class="wrap">{label}<div class="big pre">{_rich(text)}</div>{small}</div>'
+        inner = f'{mark}<div class="wrap">{label}<div class="big pre">{_rich(text)}</div>{small}</div>'
     elif k == "image":
         img = (Path(card["image"]).resolve()).as_uri()
         inner = f'<img class="full" src="{img}">'
@@ -118,12 +156,15 @@ def render_card(post, i, card, n):
     elif k == "sketch":
         fs = _fs("sketch", text)
         img = (Path(card["image"]).resolve()).as_uri()
-        lines = text.count("\n") + 1
-        imgh = 1350 - 96 - 150 - 32 - 56 - int(lines * fs * 1.72) - 10
+        lines = text.count("\n") + 1 if text.strip() else 0
+        imgh = 1350 - 96 - 150 - 32 - (56 + int(lines * fs * 1.72) if lines else 0) - 10
+        sk = f'<div class="sk pre">{_rich(text)}</div>' if lines else ""
         inner = (f'<style>:root{{--imgh:{imgh}px}}</style><div class="wrap"><div class="frame"><img src="{img}"></div>'
-                 f'<div class="sk pre">{_rich(text)}</div></div>')
+                 f'{sk}</div>')
     else:
         raise ValueError(f"v4 design has no card type '{k}' (text / scene / image / sketch)")
-    css_vars = f"--bg:{t['bg']};--accent:{t['accent']};--ink:{t['ink']};--hl:{t['hl']};--fs:{fs}px;"
+    v = VARIANTS.get(bg, {"bg": "#000", "fg": "#fff"})
+    css_vars = (f"--bg:{t['bg']};--ivory:{IVORY};--point:{t['point']};--title:{t['title']};--ink:{t['ink']};"
+                f"--hl:{_hex_rgba(t['point'], .30)};--dark:{v['bg']};--light:{v['fg']};--fs:{fs}px;")
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>:root{{{css_vars}}}{CSS}</style></head>'
-            f'<body class="{cls}">{inner}{foot}</body></html>')
+            f'<body class="{" ".join(classes)}">{inner}{foot}</body></html>')
