@@ -1,4 +1,4 @@
-"""Card renderer v2: multiple card formats for Instagram carousels (1080x1350).
+"""Card renderer v2 (posts with "design": "v4" use cards_v4.py — 12/14 지침): multiple card formats for Instagram carousels (1080x1350).
 
 Card types (each card dict has "type"):
   cover     – accent background, big hook line, series/title under it
@@ -281,17 +281,24 @@ def main(path, outdir):
         page = b.new_page(viewport={"width": 1080, "height": 1350})
         for post in posts:
             n = len(post["cards"])
+            v4 = post.get("design") == "v4"   # 12/14 지침: 본문형·장면형 중심 디자인 (cards_v4.py)
+            if v4:
+                import cards_v4
             for i, card in enumerate(post["cards"]):
                 tmp = out / "_tmp.html"
-                tmp.write_text(render_card(post, i, card, n), encoding="utf-8")
+                html_ = cards_v4.render_card(post, i, card, n) if v4 else render_card(post, i, card, n)
+                tmp.write_text(html_, encoding="utf-8")
                 page.goto(tmp.as_uri())
                 page.wait_for_timeout(200)
                 f = out / f"{post['id']}-{i + 1}.jpg"
                 page.screenshot(path=str(f), type="jpeg", quality=92)
                 # overflow check for long-text cards
-                over = page.evaluate("""() => { const e=document.querySelector('.cap-body');
+                over = page.evaluate("""() => { const e=document.querySelector('.cap-body') || document.querySelector('.wrap');
                     return e ? e.scrollHeight > e.clientHeight + 2 : false; }""")
-                print(f, "OVERFLOW" if over else "")
+                wrap = page.evaluate("""() => [...document.querySelectorAll('.wrap .pre')].some(e => {
+                    const lh = parseFloat(getComputedStyle(e).lineHeight);
+                    return Math.round(e.getBoundingClientRect().height / lh) > e.innerText.split('\\n').length; })""") if v4 else False
+                print(f, "OVERFLOW" if over else "", "WRAP(저절로 줄바뀜 — 줄을 더 짧게 끊기)" if wrap else "")
             (out / "_tmp.html").unlink(missing_ok=True)
         b.close()
 
