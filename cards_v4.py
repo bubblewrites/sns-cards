@@ -9,7 +9,7 @@ Only a few card types, so the carousel reads as one piece instead of a new card-
             optional "small": one short line under it (e.g. who said it, or the next beat).
             optional "label": a tiny line above (use once at most, e.g. the original title on slide 1).
   image   – 지수's finished picture (cover or full illustration), fills the slide.
-  sketch  – 지수's urban sketch + the sentence of that moment. 1~2 per post.
+  sketch  – 지수's urban sketch + the sentence of that moment (0~2줄). 1~2 per post.
 
 Layout rules (지침 9): no CLASS/DAILY tag, no profile icon, no series name, no per-slide 「title」 source.
 Account name bottom-left and page number bottom-right in the same place on every slide.

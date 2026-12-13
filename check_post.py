@@ -21,7 +21,11 @@ CLICHES = [
     "당신은 충분히", "충분히 잘하고", "괜찮아요", "괜찮다고 말해", "있는 그대로의", "오늘도 수고했", "스스로를 사랑",
     "잊지 마세요", "응원합니다", "응원할게", "함께해요", "기억하세요", "소중한 당신", "어쩌면 우리 모두",
     "그게 바로", "중요한 건", "결국 중요한", "진짜 행복", "작은 용기", "한 걸음씩", "마음 한켠", "그 자체로",
+    # 12/14 [문체와 결말]에서 지수가 직접 짚은 것
+    "어쩌면 우리는", "그제야 깨달았다", "그제야 알았다", "괜찮아, 충분해", "충분해",
 ]
+CONTRAST = re.compile(r"[가-힣]+(?:이|가) 아니라[^.?!\n]*")   # 기계적인 대조문 "~가 아니라 ~다"
+DANGLING = re.compile(r"(그런데|바로 그때|그러던 어느 날|그 순간|그리고)[.…,\s]*$")  # 연결어만 남기고 끝나는 장
 CTA_WORDS = ["저장해", "팔로우", "공유해", "친구에게 보내", "프로필 링크에서", "댓글로"]
 POLITE = re.compile(r"(요|니다|세요|까요)[.!?…]*$")
 
@@ -57,6 +61,7 @@ def main(path):
         else:
             print("  · source(원문 파일) 없음 — 원문 대조를 건너뜀")
         sketches = 0
+        short_run = 0
         texts = []
         for i, c in enumerate(cards, 1):
             k = c.get("type")
@@ -97,6 +102,22 @@ def main(path):
                 for w in CLICHES:
                     if w in t and norm(w) not in original:
                         print(f"  ! {i}장: 상투적 문구 '{w}'")
+                for m in CONTRAST.finditer(t):
+                    if norm(m.group(0)) not in original:
+                        print(f"  ! {i}장: 대조문 → 「{m.group(0)[:40]}」 (원문에 없는 '~가 아니라 ~'면 빼기)")
+                if DANGLING.search(t.strip()):
+                    print(f"  ! {i}장: '그런데'·'바로 그때' 같은 연결어만 남기고 끝남 — 기대는 사건과 반응의 간격으로")
+                if k == "sketch" and lines > 2:
+                    print(f"  ! {i}장: 삽화 장인데 글이 {lines}줄 — 0~2줄 권장")
+                if k == "scene" and not c.get("small") and chars < 15:
+                    short_run += 1
+                    if short_run >= 2:
+                        print(f"  ! {i}장: 짧은 강조 장이 연달아 나옴 — 감탄사만으로 여러 장을 채우지 않기")
+                else:
+                    short_run = 0
+        last = cards[-1]
+        if last.get("type") == "image":
+            print("  · 마지막 장이 그림만 — 가장 좋은 행동·대사·질문 하나로 끝나는지 보기")
         if sketches == 0:
             print("  · 스케치 0장 — 행동·감정의 전환 장면에 1~2장 권장")
         elif sketches > 2:
@@ -113,12 +134,20 @@ def main(path):
                 s = line.strip()
                 if not s or s.startswith("#") or s.startswith("📖") or s.startswith("「") or "프로필 링크의 브런치" in s:
                     continue
+                s = re.sub(r"[“\"][^”\"]*[”\"]", "", s)   # 원문 존댓말 대사(따옴표 안)는 그대로 둔다
                 for sent in re.split(r"(?<=[.!?])\s+", s):
+                    if sent.strip().endswith("?") and norm(sent) not in original:
+                        print(f"  ! 캡션 질문 → 「{sent.strip()[:40]}」 (원문에 없는 유도 질문이면 빼기)")
                     if POLITE.search(sent.strip()):
                         print(f"  ! 캡션 존댓말 → 「{sent.strip()[:40]}」 (평어체로)")
             for w in CLICHES:
                 if w in cap:
                     print(f"  ! 캡션 상투적 문구 '{w}'")
+            for m in CONTRAST.finditer(cap):
+                if norm(m.group(0)) not in original:
+                    print(f"  ! 캡션 대조문 → 「{m.group(0)[:40]}」 (원문에 없는 '~가 아니라 ~' 문장이면 빼기)")
+            if "프로필 링크의 브런치" in cap and not post.get("url"):
+                print("  ✗ 캡션: 브런치에 공개 안 된 글(url 없음)인데 링크 안내가 있음 — 연재명만 남기기"); problems += 1
         print()
     print("문제 없음" if problems == 0 else f"고칠 것 {problems}개")
     return problems
