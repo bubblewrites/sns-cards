@@ -9,7 +9,10 @@ Only a few card types, so the carousel reads as one piece instead of a new card-
             optional "small": one short line under it (e.g. who said it, or the next beat).
             optional "label": a tiny line above (use once at most, e.g. the original title on slide 1).
   image   – 지수's finished picture (cover or full illustration), fills the slide.
-  sketch  – 지수's urban sketch + the sentence of that moment (0~2줄). 1~2 per post.
+  sketch  – 지수's urban sketch + the sentence of that moment (0~3줄). See GUIDE ★★ [8] for how many.
+  cover   – 표지 초안(12/14 지수 결정(2) [8]): 큰 제목(또는 실제 대사·첫 문장) + 범생이 삽화 자리.
+            "text" 큰 글씨, optional "label"(연재명·편 번호), "small"(맥락 한 줄), "image"(삽화, 없으면 그림 자리),
+            "brief"(지수에게 보낼 삽화 설명). 지수가 글씨까지 넣은 완성 표지를 주면 image 카드로 바꾼다.
 
 Layout rules (지침 9): no CLASS/DAILY tag, no profile icon, no series name, no per-slide 「title」 source.
 Account name bottom-left and page number bottom-right in the same place on every slide.
@@ -66,10 +69,20 @@ body.on-dark .hl { color:var(--light); }
 body.scene { background:var(--point); color:#fff; }
 body.scene.on-ivory { background:var(--ivory); color:var(--title); }
 body.scene.on-dark { background:var(--dark); color:var(--light); }
-.label { font-family:'Noto Sans CJK KR',sans-serif; font-size:28px; letter-spacing:.03em; opacity:.8; margin-bottom:44px; }
+.label { font-family:'Noto Sans CJK KR',sans-serif; font-size:32px; line-height:1.5; white-space:pre-line; letter-spacing:.03em; opacity:.8; margin-bottom:44px; }
 .big { font-size:var(--fs); line-height:1.58; font-weight:700; }
 body.scene.on-ivory .big::after { content:""; display:block; width:72px; height:5px; background:var(--point); margin-top:44px; }
 .small { margin-top:48px; font-size:38px; line-height:1.7; font-weight:500; opacity:.9; }
+/* 표지 초안: 큰 제목 + 범생이 삽화 자리 (프로필 그리드에서도 읽히는 크기) */
+body.cover { background:var(--ivory); color:var(--title); }
+body.cover.on-theme { background:var(--bg); }
+body.cover .wrap { top:150px; bottom:120px; justify-content:flex-start; }
+body.cover .label { color:var(--point); opacity:1; margin-bottom:26px; font-weight:700; }
+body.cover .big { font-size:var(--fs); line-height:1.36; letter-spacing:-.01em; }
+body.cover .small { margin-top:26px; font-size:36px; line-height:1.55; color:var(--ink); opacity:.85; }
+body.cover .art { margin-top:40px; flex:1; min-height:0; border-radius:18px; overflow:hidden; background:#fff;
+                  box-shadow:0 2px 14px rgba(0,0,0,.06); display:flex; align-items:center; justify-content:center; }
+body.cover .art img { width:100%; height:100%; object-fit:cover; }
 /* 그림 */
 body.image { background:#fff; }
 body.image img.full { position:absolute; inset:0; width:1080px; height:1350px; object-fit:cover; }
@@ -136,7 +149,7 @@ def render_card(post, i, card, n):
         classes.append("on-ivory")
     elif bg in VARIANTS:
         classes.append("on-dark")
-    elif k == "sketch" and bg == "theme" and card.get("bg"):
+    elif k in ("sketch", "cover") and bg == "theme" and card.get("bg"):
         classes.append("on-theme")
     fs = 50
     if k == "text":
@@ -148,6 +161,14 @@ def render_card(post, i, card, n):
         label = f'<div class="label">{_esc(card["label"])}</div>' if card.get("label") else ""
         small = f'<div class="small pre">{_rich(card["small"])}</div>' if card.get("small") else ""
         inner = f'{mark}<div class="wrap">{label}<div class="big pre">{_rich(text)}</div>{small}</div>'
+    elif k == "cover":
+        n = _plain_len(text)
+        fs = 84 if n <= 14 else 74 if n <= 24 else 64
+        img = (Path(card.get("image", "art/sketch-placeholder.png")).resolve()).as_uri()
+        label = f'<div class="label">{_esc(card["label"])}</div>' if card.get("label") else ""
+        small = f'<div class="small pre">{_rich(card["small"])}</div>' if card.get("small") else ""
+        mk = f'<div class="mark {t["mark"]}">{_esc(t["label"])}</div>' if card.get("mark", True) else ""
+        inner = f'{mk}<div class="wrap">{label}<div class="big pre">{_rich(text)}</div>{small}<div class="art"><img src="{img}"></div></div>'
     elif k == "image":
         img = (Path(card["image"]).resolve()).as_uri()
         inner = f'<img class="full" src="{img}">'
@@ -162,7 +183,7 @@ def render_card(post, i, card, n):
         inner = (f'<style>:root{{--imgh:{imgh}px}}</style><div class="wrap"><div class="frame"><img src="{img}"></div>'
                  f'{sk}</div>')
     else:
-        raise ValueError(f"v4 design has no card type '{k}' (text / scene / image / sketch)")
+        raise ValueError(f"v4 design has no card type '{k}' (cover / text / scene / image / sketch)")
     v = VARIANTS.get(bg, {"bg": "#000", "fg": "#fff"})
     css_vars = (f"--bg:{t['bg']};--ivory:{IVORY};--point:{t['point']};--title:{t['title']};--ink:{t['ink']};"
                 f"--hl:{_hex_rgba(t['point'], .30)};--dark:{v['bg']};--light:{v['fg']};--fs:{fs}px;")

@@ -47,20 +47,22 @@ def main(path):
             print("  ! design이 v4가 아님 — 12/14 이후 새 게시물은 \"design\": \"v4\"")
         cards = post["cards"]
         n = len(cards)
-        if n > 12:
-            print(f"  ✗ {n}장 — 최대 12장"); problems += 1
-        elif n >= 10:
-            print(f"  · {n}장 — 긴 서사일 때만 10~12장. 정말 필요한 장인지 다시 보기")
-        elif n < 4:
-            print(f"  ✗ {n}장 — 최소 4장"); problems += 1
-        elif n < 6:
-            print(f"  · {n}장 — 짧은 글이면 괜찮음")
+        # 12/14 지수 결정(2) [6]: 장수는 참고용 — 범위를 맞추려고 핵심 장면을 지우지 않는다
+        theme = post.get("theme") or post.get("category", "life")
+        lo, hi = {"love": (9, 14), "class": (8, 12), "edu": (8, 12)}.get(theme, (7, 10))
+        if n > 20:
+            print(f"  ✗ {n}장 — 인스타 캐러셀 최대 20장"); problems += 1
+        elif n > hi or n < lo:
+            print(f"  · {n}장 — 이 연재의 참고 범위 {lo}~{hi}장 밖. 핵심 장면 때문이면 괜찮음(알림에 이유 적기)")
+        if cards[0].get("type") not in ("cover", "image"):
+            print("  ! 1장이 표지(cover/image)가 아님 — [8] 첫 장은 큰 제목·대사·첫 문장 + 범생이 삽화")
         original = ""
         if post.get("source") and Path(post["source"]).exists():
             original = norm(Path(post["source"]).read_text(encoding="utf-8"))
         else:
             print("  · source(원문 파일) 없음 — 원문 대조를 건너뜀")
         sketches = 0
+        dark_scenes = 0
         short_run = 0
         texts = []
         for i, c in enumerate(cards, 1):
@@ -68,9 +70,11 @@ def main(path):
             t = plain(c.get("text", "") + ("\n" + c["small"] if c.get("small") else ""))
             if k in ("cta",) or any(w in t for w in CTA_WORDS):
                 print(f"  ✗ {i}장: 저장·공유·팔로우 유도 장/문구 — 지침 11로 삭제"); problems += 1
-            if k not in ("text", "scene", "image", "sketch"):
-                print(f"  ✗ {i}장: v4에 없는 형식 '{k}' (text/scene/image/sketch)"); problems += 1
-            if k in ("image", "sketch"):
+            if k not in ("text", "scene", "image", "sketch", "cover"):
+                print(f"  ✗ {i}장: v4에 없는 형식 '{k}' (cover/text/scene/image/sketch)"); problems += 1
+            if k == "cover" and not c.get("brief") and "placeholder" in c.get("image", "art/sketch-placeholder.png"):
+                print(f"  ✗ {i}장: 표지 삽화 설명(brief) 없음 — [8] 어떤 범생이 삽화를 넣을지 묘사"); problems += 1
+            if k in ("image", "sketch", "cover"):
                 img = c.get("image", "")
                 if not img or not Path(img).exists() or "placeholder" in img:
                     print(f"  ✗ {i}장: 그림 파일 없음({img or '비어 있음'}) — 지수 그림 받기 전이면 미리보기에 '그림 자리'라고 알릴 것"); problems += 1
@@ -78,15 +82,20 @@ def main(path):
                 sketches += 1
                 if not c.get("brief"):
                     print(f"  ✗ {i}장: 스케치 장면 설명(brief) 없음 — 지침 10"); problems += 1
-            if k in ("text", "scene", "sketch") and t.strip():
+            if k == "scene" and c.get("bg") in (None, "theme"):
+                dark_scenes += 1
+            if "…" in t:
+                print(f"  ! {i}장: '…' 생략 표시 — [11] 발행 문안은 자연스럽게 잇거나 빼기")
+            if k in ("text", "scene", "sketch", "cover") and t.strip():
                 chars = len(t.replace("\n", ""))
                 lines = len([x for x in t.split("\n") if x.strip()])
-                if k == "text" and (chars > 90 or lines >= 6):
-                    print(f"  ✗ {i}장: {chars}자·{lines}줄 — 90자/6줄 넘음. 중복 설명부터 덜기(글씨 줄이기 금지)"); problems += 1
-                elif k == "text" and (chars > 75 or lines > 5):
-                    print(f"  · {i}장: {chars}자·{lines}줄 — 기준(35~75자, 2~5줄)보다 조금 김")
-                elif k == "text" and chars < 35:
-                    print(f"  · {i}장: {chars}자 — 짧음. 옆 장과 합칠 수 있는지 보기")
+                # 12/14 지수 결정(2) [6]: 본문 40~85자 우선, 필요하면 100~120자까지
+                if k == "text" and (chars > 125 or lines > 9):
+                    print(f"  ✗ {i}장: {chars}자·{lines}줄 — 120자/9줄 넘음. 같은 말 반복·설명부터 덜기(장면은 남김, 글씨 줄이기 금지)"); problems += 1
+                elif k == "text" and (chars > 85 or lines > 7):
+                    print(f"  · {i}장: {chars}자·{lines}줄 — 85자 넘음(120자까지 허용). 실제 화면에서 빽빽하지 않은지 보기")
+                elif k == "text" and chars < 30:
+                    print(f"  · {i}장: {chars}자 — 짧음. 사건의 정점·해석을 바꾸는 문장이 아니면 옆 장과 합치기")
                 if k in ("text", "sketch"):
                     longl = [x for x in t.split("\n") if len(x) > 19]
                     if longl:
@@ -107,8 +116,8 @@ def main(path):
                         print(f"  ! {i}장: 대조문 → 「{m.group(0)[:40]}」 (원문에 없는 '~가 아니라 ~'면 빼기)")
                 if DANGLING.search(t.strip()):
                     print(f"  ! {i}장: '그런데'·'바로 그때' 같은 연결어만 남기고 끝남 — 기대는 사건과 반응의 간격으로")
-                if k == "sketch" and lines > 2:
-                    print(f"  ! {i}장: 삽화 장인데 글이 {lines}줄 — 0~2줄 권장")
+                if k == "sketch" and lines > 3:
+                    print(f"  ! {i}장: 삽화 장인데 글이 {lines}줄 — 0~3줄 권장")
                 if k == "scene" and not c.get("small") and chars < 15:
                     short_run += 1
                     if short_run >= 2:
@@ -118,10 +127,27 @@ def main(path):
         last = cards[-1]
         if last.get("type") == "image":
             print("  · 마지막 장이 그림만 — 가장 좋은 행동·대사·질문 하나로 끝나는지 보기")
-        if sketches == 0:
-            print("  · 스케치 0장 — 행동·감정의 전환 장면에 1~2장 권장")
-        elif sketches > 2:
-            print(f"  ✗ 스케치 {sketches}장 — 1~2장"); problems += 1
+        # [8] 중간 삽화: 4~6장 1 / 7~9장 1~2 / 10~12장 2 / 13장 이상 2~3 — 사건의 시작·관계의 변화·감정의 전환·대칭 장면에
+        slo, shi = (1, 1) if n <= 6 else (1, 2) if n <= 9 else (2, 2) if n <= 12 else (2, 3)
+        if sketches < slo or sketches > shi:
+            print(f"  ! 중간 삽화 {sketches}장 — {n}장 게시물은 {slo}~{shi}장 권장")
+        if dark_scenes > max(3, n // 3):
+            print(f"  ! 진한 테마색 장이 {dark_scenes}개 — 가장 중요한 대사·생각에만, 나머지는 아이보리·옅은 테마색")
+        # [11] 스레드와 비교: 스레드에는 있는데 캐러셀에 없는 문장(사건 정보·행동·계기·생생한 표현이면 복원 검토)
+        thr = post.get("threads_thread") or []
+        for j, item in enumerate(thr, 1):
+            if "…" in item:
+                print(f"  ✗ 스레드 {j}: '…' 생략 표시 — 발행 문안에서는 자연스럽게 잇거나 빼기"); problems += 1
+            if len(item) > 500:
+                print(f"  ✗ 스레드 {j}: {len(item)}자 — 500자 이하"); problems += 1
+        if thr:
+            carousel = norm(" ".join(plain(c.get("text", "") + c.get("small", "") + c.get("label", "")) for c in cards))
+            missing = [x.strip() for item in thr for x in re.split(r"(?<=[.!?”’])\s+", item)
+                       if len(norm(x)) >= 12 and norm(x) not in carousel]
+            if missing:
+                print(f"  · 스레드에만 있는 문장 {len(missing)}개 — 사건 이해·행동·감정 계기·비유 완성 문장이면 캐러셀에 복원:")
+                for x in missing:
+                    print(f"      - {x[:60]}")
         for a in range(len(texts)):
             for b in range(a + 1, len(texts)):
                 ia, ta = texts[a]; ib, tb = texts[b]
