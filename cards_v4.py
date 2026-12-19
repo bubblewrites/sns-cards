@@ -69,7 +69,8 @@ body.on-dark .hl { color:var(--light); }
 body.scene { background:var(--point); color:#fff; }
 body.scene.on-ivory { background:var(--ivory); color:var(--title); }
 body.scene.on-dark { background:var(--dark); color:var(--light); }
-.label { font-family:'Noto Sans CJK KR',sans-serif; font-size:32px; line-height:1.5; white-space:pre-line; letter-spacing:.03em; opacity:.8; margin-bottom:44px; }
+/* 12/19 지수: 장면형의 윗줄(label)과 아랫줄(small) 글씨체를 통일 — 둘 다 본문과 같은 명조(serif) */
+.label { font-family:'Noto Serif CJK KR',serif; font-size:36px; line-height:1.6; font-weight:500; white-space:pre-line; opacity:.9; margin-bottom:44px; }
 .big { font-size:var(--fs); line-height:1.58; font-weight:700; }
 body.scene.on-ivory .big::after { content:""; display:block; width:72px; height:5px; background:var(--point); margin-top:44px; }
 .small { margin-top:48px; font-size:38px; line-height:1.7; font-weight:500; opacity:.9; }
